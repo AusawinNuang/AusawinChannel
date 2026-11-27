@@ -1,107 +1,416 @@
+
 <!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>ดูด้วยกัน(เงียบๆ)</title>
+  <title>ดูด้วยกัน</title>
   <!-- โหลด hls.js พร้อมระบบสำรองอัตโนมัติ (Fallback CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js';document.head.appendChild(s);"></script>
   <!-- โหลด mpegts.js สำหรับเล่นสตรีมสดประเภท HTTP MPEG-TS -->
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mpegts.js/1.7.3/mpegts.min.js';document.head.appendChild(s);"></script>
   <style>
     :root {
-      --bg: #0f172a; --surface: #1e293b; --surface-hover: #334155; --border: #334155;
-      --ink: #f8fafc; --muted: #94a3b8; --brand: #3b82f6; --brand-hover: #2563eb;
-      --brand-ink: #ffffff; --accent: #06b6d4; --danger: #ef4444; --success: #10b981;
-      --radius: 12px; --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1d2536;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #f3f6fb;
+      --muted: #94a3b8;
+      --brand: #f43f5e;
+      --brand-hover: #e11d48;
+      --brand-ink: #ffffff;
+      --accent: #06b6d4;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: var(--font); background-color: var(--bg); color: var(--ink);
-      line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column;
-      user-select: none; -webkit-user-select: none;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
     }
+
     input, code { user-select: text; -webkit-user-select: text; }
+
+    /* Top Studio Header */
     header {
-      background-color: var(--surface); border-bottom: 1px solid var(--border);
-      padding: var(--space-3) var(--space-4); position: sticky; top: 0; z-index: 20;
+      background: rgba(19, 24, 34, 0.96);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
+
     .header-inner {
-      max-width: 1120px; margin: 0 auto; display: flex; align-items: center;
-      justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: var(--space-2); font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
     .brand-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--brand), var(--accent));
-      display: flex; align-items: center; justify-content: center; color: var(--brand-ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
     }
-    .header-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .btn-donate {
-      background: linear-gradient(135deg, #ec4899, #f43f5e); color: #ffffff; border: none;
-      padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35); transition: all 0.15s ease; white-space: nowrap;
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #f43f5e 100%);
+      background-size: 200% 200%;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
     }
-    .btn-donate:hover { background: linear-gradient(135deg, #db2777, #e11d48); transform: translateY(-1px); }
-    .main-container {
-      max-width: 1120px; width: 100%; margin: 0 auto; padding: var(--space-4);
-      display: grid; grid-template-columns: 1fr; gap: var(--space-4); flex: 1;
+
+    .btn-donate:hover {
+      background-position: 100% 50%;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      border-color: rgba(255, 255, 255, 0.55);
     }
-    .card { background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-    .player-wrapper { position: relative; width: 100%; aspect-ratio: 16 / 9; background-color: #020617; display: flex; align-items: center; justify-content: center; }
-    video { width: 100%; height: 100%; display: none; background-color: #000; }
-    video.active { display: block; }
-    .player-placeholder { text-align: center; padding: var(--space-6); color: var(--muted); max-width: 360px; }
-    .player-placeholder svg { width: 48px; height: 48px; margin-bottom: var(--space-3); stroke: var(--muted); opacity: 0.7; }
-    .player-placeholder h2 { font-size: 1.05rem; color: var(--ink); margin-bottom: var(--space-1); }
-    .player-placeholder p { font-size: 0.875rem; }
-    .now-playing-bar { padding: var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--border); flex-wrap: wrap; }
-    .now-playing-info { min-width: 0; flex: 1; }
-    .now-playing-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 600; }
-    .now-playing-title { font-size: 1.1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-msg { font-size: 0.85rem; color: #fbbf24; margin-top: var(--space-1); display: none; }
-    .status-msg.visible { display: block; }
-    .section-header { padding: var(--space-4); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-    .section-title { font-size: 1rem; font-weight: 600; }
-    input[type="text"], input[type="url"], select {
-      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background-color: var(--bg); color: var(--ink); font: inherit; font-size: 0.9rem;
+
+    /* Premium Login Card Styles */
+    .auth-screen-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(244, 63, 94, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(147, 51, 234, 0.15), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.1), transparent 40%),
+        #070a0f;
+      color: #f8fafc;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: var(--font, sans-serif);
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
     }
-    input:focus, select:focus { outline: none; border-color: var(--brand); }
-    .filter-bar { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--space-2); }
-    .channels-body {
+
+    .auth-luxury-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(25, 32, 48, 0.94) 0%, rgba(15, 20, 30, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 34px 28px 28px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .auth-luxury-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f43f5e 0%, #9333ea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .auth-luxury-input {
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 12, 18, 0.85);
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+      transition: all 0.18s ease;
+    }
+
+    .auth-luxury-input:focus {
+      border-color: #f43f5e;
+      background: #0b0e14;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transition: all 0.18s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .auth-primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.52);
+    }
+
+    .auth-support-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-device-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .auth-device-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-device-code {
+      background: #080b11;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      letter-spacing: 0.03em;
+    }
+
+    .auth-copy-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .auth-copy-btn:hover {
+      background: #334155;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .auth-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .auth-telegram-btn:hover {
+      background-position: 100% 50%;
+      border-color: rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(14, 165, 233, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .auth-telegram-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-logout {
+      background: #1a2130;
+      color: #cbd5e1;
+      border: 1px solid var(--border-strong);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-logout:hover {
+      background: #252f42;
+      color: #fff;
+    }
+
+    /* =====================================================
+       STYLE 2 LAYOUT: SMART TV HUB (Left Rail + Hero + Cinema Grid)
+       ===================================================== */
+    .smart-hub-shell {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
       display: grid;
-      grid-template-columns: 145px minmax(0, 1fr);
-      align-items: stretch;
-      min-height: 440px;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      flex: 1;
     }
-    @media (min-width: 600px) {
-      .channels-body {
-        grid-template-columns: 175px minmax(0, 1fr);
-      }
-    }
-    .category-tabs {
+
+    /* Left Category Navigation Rail */
+    .hub-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 10px;
+      position: sticky;
+      top: 104px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: var(--space-3);
-      background-color: #0b1324;
-      border-right: 1px solid var(--border);
-      max-height: 560px;
+      max-height: calc(100vh - 124px);
+    }
+
+    .hub-sidebar-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hub-sidebar-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       overflow-y: auto;
       overflow-x: hidden;
+      padding-right: 2px;
     }
+
     .tab-btn {
       width: 100%;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1.5px solid var(--border);
-      padding: 11px 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -109,80 +418,501 @@
       overflow: hidden;
       text-overflow: ellipsis;
       transition: all 0.15s ease;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+
     .tab-btn::after {
       content: "›";
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       opacity: 0.45;
       margin-left: 6px;
     }
+
     .tab-btn:hover {
       background: var(--surface-hover);
-      color: #ffffff;
-      border-color: var(--accent);
-      transform: translateX(2px);
+      color: var(--ink);
+      border-color: var(--border);
     }
+
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--brand), var(--accent));
-      color: var(--brand-ink);
-      border-color: #ffffff;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(147, 51, 234, 0.22));
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.55);
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.18);
     }
+
     .tab-btn.active::after {
       opacity: 1;
+      color: #f43f5e;
     }
-    .channel-list {
-      max-height: 560px;
-      overflow-y: auto;
-      overflow-x: hidden;
+
+    /* Right Content Workspace */
+    .hub-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Hero Spotlight Banner + Live Video Stage */
+    #hero-spotlight-slot {
+      width: 100%;
+    }
+
+    .hero-spotlight-card {
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 82% 20%, rgba(244, 63, 94, 0.24), transparent 55%),
+                  radial-gradient(circle at 15% 85%, rgba(6, 182, 212, 0.14), transparent 50%),
+                  linear-gradient(135deg, #161b29 0%, #0d111a 100%);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .floating-dock-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .floating-dock-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fda4af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-dock-dismiss {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-dock-dismiss:hover {
+      background: #f43f5e;
+      border-color: #f43f5e;
+    }
+
+    .hero-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3);
-      padding: var(--space-3);
+      grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .hero-info-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hero-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244, 63, 94, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .now-playing-label {
+      font-size: 0.76rem;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-strong);
+      color: #38bdf8;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .now-playing-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: #fbbf24;
+      margin-top: 2px;
+      display: none;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    /* Action Bar inside Hero (also acts as .now-playing-bar for Fullscreen Add-on) */
+    .now-playing-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .player-stage-col {
+      min-width: 0;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #03060c;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: none;
+      background-color: #000;
+    }
+
+    video.active {
+      display: block;
+    }
+
+    .player-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      max-width: 340px;
+    }
+
+    .player-placeholder svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      stroke: #f43f5e;
+      opacity: 0.85;
+    }
+
+    .player-placeholder h2 {
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .player-placeholder p {
+      font-size: 0.84rem;
+    }
+
+    /* Episode Selector Bar under Hero */
+    .episode-bar {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background-color: rgba(11, 14, 20, 0.65);
+      border-radius: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .episode-bar.visible {
+      display: flex;
+    }
+
+    .episode-bar-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .episode-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-wrap: wrap;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .ep-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .ep-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--brand);
+    }
+
+    .ep-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border-color: #f43f5e;
+    }
+
+    /* Cinema Poster Grid Section */
+    .catalog-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .catalog-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    /* Cinema Poster Cards Grid */
+    .channel-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
       align-content: start;
     }
-    @media (min-width: 600px) {
-      .channel-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-4);
-        padding: var(--space-4);
-      }
-    }
+
     .channel-item {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: var(--space-3); padding: var(--space-4) var(--space-3); border: 1.5px solid var(--border);
-      border-radius: var(--radius); background-color: var(--bg); cursor: pointer; transition: all 0.15s ease; min-width: 0; position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      text-align: left;
+      color: var(--ink);
+      position: relative;
+      min-width: 0;
+      contain: content;
     }
-    .channel-item:hover { background-color: var(--surface-hover); transform: translateY(-2px); border-color: var(--muted); }
-    .channel-item.active { background-color: rgba(59, 130, 246, 0.15); border: 2px solid var(--brand); }
-    .channel-meta { width: 100%; min-width: 0; }
-    .channel-logo { width: 88px; height: 88px; border-radius: 12px; object-fit: contain; background-color: var(--surface); border: 1px solid var(--border); padding: 6px; flex-shrink: 0; }
-    @media (min-width: 600px) {
-      .channel-logo { width: 104px; height: 104px; }
+
+    .channel-item:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      background: var(--surface-hover);
     }
-    .channel-name { font-weight: 700; font-size: 0.95rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .channel-cat { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .empty-state { grid-column: 1 / -1; padding: var(--space-6) var(--space-4); text-align: center; color: var(--muted); font-size: 0.9rem; width: 100%; }
-    .episode-bar { display: none; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); background-color: #0b1120; flex-direction: column; gap: var(--space-2); }
-    .episode-bar.visible { display: flex; }
-    .episode-bar-header { font-size: 0.8rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    .episode-list { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; max-height: 220px; overflow-y: auto; }
-    .ep-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; text-align: left; }
-    .ep-btn:hover { background: var(--surface-hover); border-color: var(--brand); }
-    .ep-btn.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-    .ep-btn-sub { display: block; font-size: 0.68rem; opacity: 0.8; }
-    .left-col { display: flex; flex-direction: column; gap: var(--space-4); }
+
+    .channel-item.active {
+      border: 2px solid var(--brand);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .channel-thumb {
+      width: 100%;
+      height: 122px;
+      background: radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.16), transparent 70%),
+                  linear-gradient(135deg, #182030 0%, #0d121c 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .channel-logo {
+      max-width: 100%;
+      max-height: 94px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .channel-item:hover .channel-logo {
+      transform: scale(1.05);
+    }
+
+    .channel-fallback-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #7c3aed);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .channel-badge-top {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 14, 20, 0.82);
+      border: 1px solid var(--border-strong);
+      color: #fda4af;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .channel-meta {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .channel-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fda4af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .channel-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f43f5e, #9333ea);
+      opacity: 0.65;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 42px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
 
     /* โมดอล QR โดเนท */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px);
-      z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 16px;
-      opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease;
+      position: fixed; inset: 0; background: rgba(11, 14, 20, 0.92);
+      z-index: 1000010; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s ease;
     }
     .modal-backdrop.active { opacity: 1; visibility: visible; }
     .modal-card { background: #1e293b; border: 1px solid #334155; border-radius: 20px; width: 100%; max-width: 460px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); overflow: hidden; display: flex; flex-direction: column; }
@@ -202,19 +932,17 @@
     .btn-modal-dismiss { flex: 1; padding: 10px; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
 
     /* Multi-Window Add-on Styles */
-    .mw-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(8px); z-index: 99990; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .mw-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.94); z-index: 99990; display: none; align-items: center; justify-content: center; padding: 12px; }
     .mw-overlay.active { display: flex; }
     .mw-window { background: #0f172a; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 1180px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 25px 60px rgba(0,0,0,0.75); overflow: hidden; }
     .mw-topbar { background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%); border-bottom: 1px solid #334155; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .mw-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .mw-nav-btn { background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .mw-nav-btn:hover:not(:disabled) { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .mw-nav-btn:hover:not(:disabled) { background: #f43f5e; border-color: #f43f5e; color: #fff; }
     .mw-title-box { min-width: 0; flex: 1; }
     .mw-window-title { font-size: 1rem; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
-    .mw-window-badge { background: linear-gradient(135deg, #8b5cf6, #06b6d4); color: #fff; font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; flex-shrink: 0; }
+    .mw-window-badge { background: linear-gradient(135deg, #f43f5e, #9333ea); color: #fff; font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; flex-shrink: 0; }
     .mw-breadcrumbs { display: flex; align-items: center; gap: 4px; font-size: 0.76rem; color: #94a3b8; overflow-x: auto; white-space: nowrap; margin-top: 2px; }
-    .mw-crumb { background: transparent; border: none; color: #38bdf8; cursor: pointer; font-size: 0.76rem; padding: 2px 4px; border-radius: 4px; }
-    .mw-crumb.current { color: #cbd5e1; font-weight: 600; cursor: default; }
     .mw-topbar-right { display: flex; align-items: center; gap: 8px; }
     .mw-search-wrap { position: relative; width: 220px; }
     .mw-search-input { width: 100%; padding: 7px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.82rem; }
@@ -227,7 +955,7 @@
     @media (min-width: 768px) { .mw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (min-width: 1024px) { .mw-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
     .mw-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; cursor: pointer; transition: all 0.15s ease; position: relative; min-width: 0; }
-    .mw-card:hover { background: #334155; border-color: #38bdf8; transform: translateY(-2px); }
+    .mw-card:hover { background: #334155; border-color: #f43f5e; transform: translateY(-2px); }
     .mw-card.active-playing { border: 2px solid #10b981; background: rgba(16, 185, 129, 0.12); }
     .mw-card-poster { width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; background: #0f172a; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .mw-card-poster img { width: 100%; height: 100%; object-fit: contain; background: #0b1120; }
@@ -236,31 +964,343 @@
     .mw-card-type-tag.ep { color: #34d399; }
     .mw-card-title { font-size: 0.85rem; font-weight: 600; color: #f8fafc; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
     .mw-card-sub { font-size: 0.72rem; color: #94a3b8; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mw-state-box { padding: 48px 20px; text-align: center; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .mw-spinner { width: 40px; height: 40px; border: 3px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: mwSpin 0.8s linear infinite; }
-    @keyframes mwSpin { to { transform: rotate(360deg); } }
+
+    /* =====================================================
+       LANDSCAPE FLOATING PLAYER + FULLSCREEN BUTTON DOCK
+       ===================================================== */
+    @keyframes floatingDockPopIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @media (orientation: landscape) {
+      .hero-spotlight-card.landscape-floating-active {
+        position: fixed !important;
+        top: 12px !important;
+        left: 12px !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: min(280px, 32vw) !important;
+        max-width: calc(100vw - 20px) !important;
+        max-height: calc(100vh - 20px) !important;
+        overflow-y: auto !important;
+        z-index: 9950 !important;
+        padding: 8px 10px !important;
+        gap: 6px !important;
+        border: 2px solid #f43f5e !important;
+        border-radius: 12px !important;
+        background: #0d111a !important;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(244, 63, 94, 0.35) !important;
+        animation: floatingDockPopIn 0.2s ease-out !important;
+      }
+      .hero-spotlight-card.landscape-floating-active.has-pseudo-fullscreen {
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: 100vw !important;
+        max-height: 100vh !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: #000 !important;
+        z-index: 99998 !important;
+        overflow: hidden !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .floating-dock-header {
+        display: flex !important;
+        padding-bottom: 4px !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .floating-dock-title {
+        font-size: 0.72rem !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .btn-dock-dismiss {
+        padding: 2px 7px !important;
+        font-size: 0.68rem !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .hero-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .player-stage-col {
+        order: -1 !important;
+        width: 100% !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .player-wrapper:not(.is-pseudo-fullscreen) {
+        max-height: 145px !important;
+        border-radius: 8px !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .hero-desc,
+      .hero-spotlight-card.landscape-floating-active .hero-badges-row {
+        display: none !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .hero-info-col {
+        gap: 4px !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .now-playing-title {
+        font-size: 0.82rem !important;
+        -webkit-line-clamp: 1 !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .now-playing-bar {
+        margin-top: 2px !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .btn-fullscreen-prominent {
+        flex: 1 !important;
+        width: 100% !important;
+        padding: 7px 10px !important;
+        font-size: 0.78rem !important;
+        border-radius: 8px !important;
+      }
+      .hero-spotlight-card.landscape-floating-active .episode-bar {
+        padding: 6px 8px !important;
+        max-height: 72px !important;
+        overflow-y: auto !important;
+      }
+    }
+
+    /* Responsive adjustments for Portrait Orientation */
+    @media (orientation: portrait) {
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+      header {
+        padding: 8px 12px;
+      }
+      .header-inner {
+        gap: 8px;
+      }
+      .brand {
+        font-size: 0.96rem;
+        gap: 8px;
+      }
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .btn-donate, .btn-logout {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+      .announcement-bar {
+        height: 30px !important;
+        font-size: 0.76rem !important;
+      }
+      .smart-hub-shell {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px 24px;
+        gap: 10px;
+        width: 100%;
+      }
+      .hub-sidebar {
+        position: static;
+        max-height: none;
+        padding: 8px 10px;
+        border-radius: 12px;
+        width: 100%;
+      }
+      .hub-sidebar-head {
+        display: none;
+      }
+      .category-tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab-btn {
+        width: auto;
+        flex-shrink: 0;
+        padding: 7px 13px;
+        font-size: 0.82rem;
+      }
+      .tab-btn::after {
+        display: none;
+      }
+      .hub-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+      }
+      .hero-spotlight-card {
+        padding: 12px;
+        gap: 10px;
+        border-radius: 14px;
+        width: 100%;
+      }
+      .hero-grid {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+      }
+      .player-stage-col {
+        order: -1;
+        width: 100%;
+      }
+      .player-wrapper {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        max-height: none;
+        margin: 0 auto;
+        border-radius: 12px;
+      }
+      .player-placeholder {
+        padding: 14px;
+        max-width: 100%;
+      }
+      .player-placeholder svg {
+        width: 34px;
+        height: 34px;
+        margin-bottom: 6px;
+      }
+      .player-placeholder h2 {
+        font-size: 0.92rem;
+      }
+      .player-placeholder p {
+        font-size: 0.78rem;
+      }
+      .hero-info-col {
+        gap: 6px;
+        width: 100%;
+      }
+      .now-playing-title {
+        font-size: 1.08rem;
+        -webkit-line-clamp: 2;
+      }
+      .hero-desc {
+        display: none;
+      }
+      .now-playing-bar {
+        margin-top: 4px;
+        gap: 8px;
+      }
+      .episode-bar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .episode-list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-height: none;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .ep-btn {
+        flex-shrink: 0;
+      }
+      .catalog-section {
+        gap: 10px;
+        width: 100%;
+      }
+      .catalog-toolbar {
+        padding: 10px 12px;
+        gap: 8px;
+        border-radius: 12px;
+      }
+      .section-title {
+        font-size: 0.92rem;
+      }
+      .search-box-wrap {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+      }
+      input[type="text"], input[type="url"], select {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      .channel-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        overflow: visible;
+      }
+      @media (min-width: 520px) {
+        .channel-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .channel-thumb {
+        height: 92px;
+        padding: 10px;
+      }
+      .channel-logo {
+        max-height: 70px;
+      }
+      .channel-fallback-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 0.92rem;
+      }
+      .channel-meta {
+        padding: 9px 10px 11px;
+      }
+      .channel-name {
+        font-size: 0.84rem;
+      }
+      .channel-cat {
+        font-size: 0.7rem;
+      }
+    }
   </style>
 </head>
 <body>
   <!-- ==================== ระบบล็อกสิทธิ์การใช้งานผ่าน Cloudflare Worker (keys.json) ==================== -->
-  <div id="auth-lock-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0f172a; color:#f8fafc; z-index:999999; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:var(--font, sans-serif); padding:20px; box-sizing:border-box;">
-    <div style="background:#1e293b; border:1px solid #334155; padding:32px 24px; border-radius:16px; width:100%; max-width:380px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
-      <div style="width:52px; height:52px; border-radius:12px; background:linear-gradient(135deg, #3b82f6, #06b6d4); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; color:#fff;">
+  <div id="auth-lock-screen" class="auth-screen-backdrop">
+    <div class="auth-luxury-card">
+      <div class="auth-luxury-icon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:700;">ดูด้วยกัน(เงียบๆ)</h2>
+      <h2 style="margin:0 0 6px; font-size:1.35rem; font-weight:800; letter-spacing:-0.01em;">ดูด้วยกัน</h2>
       <p style="font-size:0.875rem; color:#94a3b8; margin-bottom:20px;">กรุณากรอกรหัสผู้ใช้งานเพื่อเข้าชมรายการ</p>
-      <input type="text" id="license-input" placeholder="กรอกรหัส เช่น VIP001" style="width:100%; padding:12px 14px; margin-bottom:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:1rem; text-align:center; outline:none;" autocomplete="off" enterkeyhint="go">
-      <button type="button" onclick="verifyAccess()" id="verify-btn" style="width:100%; padding:12px; background:#3b82f6; color:#ffffff; border:none; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer;">เข้าสู่ระบบ</button>
-      <p id="auth-msg" style="color:#ef4444; font-size:0.85rem; margin-top:14px; min-height:20px;"></p>
-      <div style="margin-top:18px; padding-top:14px; border-top:1px solid #334155; font-size:0.75rem; color:#64748b; display:flex; flex-direction:column; gap:6px;">
-        <div>รหัสประจำเครื่องของคุณ (สำหรับแจ้งแอดมิน):</div>
-        <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
-          <code id="display-device-id" style="background:#0f172a; padding:4px 10px; border-radius:6px; color:#38bdf8; font-weight:600; font-size:0.8rem; border:1px solid #334155;">กำลังโหลด...</code>
-          <button type="button" onclick="copyDeviceId()" id="copy-dev-btn" style="background:#334155; color:#f8fafc; border:none; padding:4px 8px; border-radius:6px; font-size:0.75rem; cursor:pointer;">คัดลอก</button>
+      <input type="text" id="license-input" class="auth-luxury-input" placeholder="กรอกรหัส เช่น VIP001" autocomplete="off" enterkeyhint="go">
+      <button type="button" onclick="verifyAccess()" id="verify-btn" class="auth-primary-btn">เข้าสู่ระบบ</button>
+      <p id="auth-msg" style="color:#ef4444; font-size:0.85rem; margin-top:12px; min-height:20px;"></p>
+
+      <div class="auth-support-panel">
+        <div class="auth-device-row">
+          <div>รหัสประจำเครื่องของคุณ (สำหรับแจ้งแอดมิน):</div>
+          <div class="auth-device-box">
+            <code id="display-device-id" class="auth-device-code">กำลังโหลด...</code>
+            <button type="button" onclick="copyDeviceId()" id="copy-dev-btn" class="auth-copy-btn">คัดลอก</button>
+          </div>
+        </div>
+        <div class="auth-actions-stack">
+          <button type="button" id="header-donate-btn" class="btn-donate" onclick="openDonateModal()">
+            <span>💖 สนับสนุน (Donate)</span>
+          </button>
+          <a href="https://t.me/+U_7ZFjkSb35hZDQ9" id="telegram-contact-link" class="auth-telegram-btn" target="_blank" rel="noopener">
+            <span class="auth-telegram-icon-badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </span>
+            <span>เข้าร่วมกลุ่ม / ติดต่อแอดมิน (Telegram)</span>
+          </a>
         </div>
       </div>
     </div>
@@ -268,7 +1308,8 @@
 
   <script>
     const APP_SECRET_KEY = "DooDuaiKan_Secret_2026_!@#";
-    const GITHUB_KEYS_URL = "https://dooduaikan-api.kruttha.workers.dev/keys.json";
+    const WORKER_BASE_URL = "https://dooduaikan-api.kruttha.workers.dev/".replace(/\/+$/, "");
+    const GITHUB_KEYS_URL = WORKER_BASE_URL + "/keys.json";
 
     document.addEventListener("contextmenu", function (e) {
       if (e.target && e.target.tagName !== "INPUT") e.preventDefault();
@@ -483,6 +1524,9 @@
     function unlockScreen() {
       const lockEl = document.getElementById("auth-lock-screen");
       if (lockEl) lockEl.style.display = "none";
+      if (typeof openNoticeModal === "function") {
+        openNoticeModal();
+      }
     }
 
     function lockScreenWithError(errorText) {
@@ -631,6 +1675,7 @@
     });
   </script>
 
+  <!-- Header -->
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -640,13 +1685,13 @@
             <polyline points="17 2 12 7 7 2"></polyline>
           </svg>
         </div>
-        <span>ดูด้วยกัน(เงียบๆ)</span>
+        <div>
+          <div>ดูด้วยกัน</div>
+          <div style="font-size: 0.7rem; color: var(--muted); font-weight: 500;">Smart TV Hub • Cinema Grid UI</div>
+        </div>
       </div>
       <div class="header-actions">
-        <button type="button" id="header-donate-btn" class="btn-donate" onclick="openDonateModal()">
-          <span>💖 สนับสนุน (Donate)</span>
-        </button>
-        <button type="button" onclick="logoutLicense()" style="background:#334155; color:#cbd5e1; border:1px solid #475569; padding:6px 12px; border-radius:8px; font-size:0.78rem; cursor:pointer;">🔑 สลับรหัส / ล็อกเอาต์</button>
+        <button type="button" id="header-logout-btn" class="btn-logout" onclick="logoutLicense()">🔑 สลับรหัส / ล็อกเอาต์</button>
       </div>
     </div>
   </header>
@@ -681,6 +1726,56 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-modal-dismiss" onclick="closeDonateModal()">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== โมดอลหน้าต่างประกาศหลังล็อกอิน (Announcement Pop-up) ==================== -->
+  <style>
+    .notice-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 8, 14, 0.88);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      z-index: 1000020; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .notice-modal-backdrop.active { opacity: 1; visibility: visible; }
+    .notice-modal-card {
+      background: linear-gradient(165deg, rgba(26, 34, 52, 0.98) 0%, rgba(13, 17, 26, 0.98) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 20px; width: 100%; max-width: 480px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85), 0 0 25px rgba(244, 63, 94, 0.2);
+      overflow: hidden; display: flex; flex-direction: column; transform: scale(0.92);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .notice-modal-backdrop.active .notice-modal-card { transform: scale(1); }
+    .notice-modal-header {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.15) 0%, rgba(147, 51, 234, 0.1) 100%);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .notice-modal-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #f8fafc; }
+    .notice-modal-close-btn { background: transparent; border: none; color: #94a3b8; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+    .notice-modal-close-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .notice-modal-body { padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; max-height: 55vh; overflow-y: auto; }
+    .notice-content-box { background: rgba(11, 15, 24, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; word-break: break-word; color: #f1f5f9; }
+    .notice-modal-footer { padding: 14px 20px 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; }
+    .btn-notice-dismiss { flex: 1; padding: 12px 18px; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; font-size: 0.94rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.4); transition: all 0.18s ease; }
+    .btn-notice-dismiss:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(244, 63, 94, 0.55); }
+  </style>
+
+  <div id="notice-modal" class="notice-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target.id==='notice-modal')closeNoticeModal()">
+    <div class="notice-modal-card">
+      <div class="notice-modal-header">
+        <div class="notice-modal-title">
+          <span style="color:#f43f5e;">📢</span>
+          <span id="notice-modal-title-text">ประกาศแจ้งเตือน</span>
+        </div>
+        <button type="button" class="notice-modal-close-btn" onclick="closeNoticeModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="notice-modal-body">
+        <div class="notice-content-box" id="notice-modal-content">💡 แจ้งเพื่อทราบ: บางช่องรายการอาจต้องเปิดใช้งาน DNS (เช่น 1.1.1.1 หรือ 8.8.8.8) จึงจะรับชมได้ และสำหรับช่องถ่ายทอดสดกีฬา บางช่องสัญญาณจะเปิดเมื่อถึงเวลาแข่งขันครับ</div>
+      </div>
+      <div class="notice-modal-footer">
+        <button type="button" id="btn-notice-ok" class="btn-notice-dismiss" onclick="closeNoticeModal()">รับทราบและเริ่มรับชม</button>
       </div>
     </div>
   </div>
@@ -726,15 +1821,14 @@
     </div>
   </div>
   <style>
-    .announcement-bar { background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%); border-bottom: 1px solid #334155; display: flex; align-items: center; overflow: hidden; height: 38px; font-size: 0.875rem; position: relative; z-index: 15; }
-    .announcement-badge { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0 14px; height: 100%; display: flex; align-items: center; white-space: nowrap; flex-shrink: 0; z-index: 2; }
+    .announcement-bar { background: linear-gradient(90deg, #161c2a 0%, #0b0e14 100%); border-bottom: 1px solid var(--border-strong); display: flex; align-items: center; overflow: hidden; height: 36px; font-size: 0.85rem; position: relative; z-index: 15; }
+    .announcement-badge { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #ffffff; font-weight: 700; font-size: 0.76rem; padding: 0 14px; height: 100%; display: flex; align-items: center; white-space: nowrap; flex-shrink: 0; z-index: 2; }
     .announcement-track { flex: 1; overflow: hidden; white-space: nowrap; position: relative; height: 100%; display: flex; align-items: center; }
     .announcement-text { display: inline-block; padding-left: 100%; color: #fde047; font-weight: 500; animation: ticker-scroll 24s linear infinite; }
     @keyframes ticker-scroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
   </style>
 
   <script>
-    const WORKER_BASE_URL = GITHUB_KEYS_URL.replace(/\/keys\.json.*$/i, "");
     function openDonateModal() {
       const modal = document.getElementById("donate-modal");
       const img = document.getElementById("donate-qr-img");
@@ -745,6 +1839,31 @@
       const modal = document.getElementById("donate-modal");
       if (modal) modal.classList.remove("active");
     }
+
+    function openNoticeModal(customMsg = null) {
+      const modal = document.getElementById("notice-modal");
+      const contentEl = document.getElementById("notice-modal-content");
+      if (customMsg && contentEl) {
+        contentEl.textContent = customMsg;
+      } else if (contentEl) {
+        const textEl = document.getElementById("announcement-text");
+        if (textEl && textEl.textContent.trim()) {
+          contentEl.textContent = textEl.textContent.trim();
+        }
+      }
+      if (modal) {
+        modal.classList.add("active");
+        setTimeout(() => {
+          const btn = document.getElementById("btn-notice-ok");
+          if (btn) btn.focus();
+        }, 50);
+      }
+    }
+    function closeNoticeModal() {
+      const modal = document.getElementById("notice-modal");
+      if (modal) modal.classList.remove("active");
+    }
+
     (async function () {
       try {
         window.__channelsDataPromise = fetch(WORKER_BASE_URL + '/channels.json?t=' + Date.now(), {
@@ -755,6 +1874,8 @@
           const remoteMsg = data.notice || data.announcement || data.message;
           const textEl = document.getElementById('announcement-text');
           if (remoteMsg && textEl) textEl.textContent = String(remoteMsg);
+          const modalTextEl = document.getElementById('notice-modal-content');
+          if (remoteMsg && modalTextEl) modalTextEl.textContent = String(remoteMsg);
           const customQr = data.donate_qr || data.donate_image || data.qr;
           if (customQr) window.__customDonateQrUrl = String(customQr).trim();
         }
@@ -762,110 +1883,236 @@
     })();
   </script>
 
-  <main class="main-container">
-    <div class="left-col">
-      <section class="card" aria-label="เครื่องเล่นทีวีออนไลน์">
-        <div class="player-wrapper">
-          <video id="tv-video" controls playsinline webkit-playsinline></video>
-          <div id="player-placeholder" class="player-placeholder">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            <h2>ยังไม่ได้เลือกช่องรายการ</h2>
-            <p>เลือกช่องจากรายการเพื่อเริ่มรับชมทีวีออนไลน์</p>
+  <!-- =========================================================
+       MAIN WORKSPACE — STYLE 2: SMART TV HUB (Cinema Grid + Hero)
+       ========================================================= -->
+  <main class="smart-hub-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="hub-sidebar" aria-label="หมวดหมู่รายการ">
+      <div class="hub-sidebar-head">
+        <div class="hub-sidebar-badge">TV</div>
+        <div>
+          <div style="font-weight: 800; font-size: 0.85rem;">หมวดหมู่ช่อง</div>
+          <div style="font-size: 0.7rem; color: var(--muted);">เลือกประเภทที่ต้องการ</div>
+        </div>
+      </div>
+      <div class="category-tabs" id="category-tabs" role="tablist" aria-orientation="vertical">
+        <button type="button" class="tab-btn active" data-cat="ทั้งหมด">ทั้งหมด</button>
+        <button type="button" class="tab-btn" data-cat="ฟรีทีวี">ฟรีทีวี</button>
+        <button type="button" class="tab-btn" data-cat="ข่าวสาร">ข่าวสาร</button>
+        <button type="button" class="tab-btn" data-cat="ทั่วไป">ทั่วไป</button>
+        <button type="button" class="tab-btn" data-cat="กีฬา">กีฬา</button>
+        <button type="button" class="tab-btn" data-cat="ภาพยนตร์">ภาพยนตร์</button>
+        <button type="button" class="tab-btn" data-cat="สารคดี">สารคดี</button>
+        <button type="button" class="tab-btn" data-cat="บันเทิง">บันเทิง</button>
+        <button type="button" class="tab-btn" data-cat="เพลง">เพลง</button>
+        <button type="button" class="tab-btn" data-cat="ละครซีรีย์">ละครซีรีย์</button>
+        <button type="button" class="tab-btn" data-cat="Movies">Movies</button>
+        <button type="button" class="tab-btn" data-cat="ซีรี่ย์แนวตั้ง">ซีรี่ย์แนวตั้ง</button>
+      </div>
+    </aside>
+
+    <!-- Right Content Area: Hero Spotlight Player + Cinema Poster Grid -->
+    <div class="hub-content">
+      <!-- Hero Spotlight Banner with Embedded Live Video Stage -->
+      <div id="hero-spotlight-slot">
+        <section class="hero-spotlight-card" id="hero-spotlight-card" aria-label="เครื่องเล่นทีวีออนไลน์">
+          <div class="floating-dock-header">
+            <div class="floating-dock-title">
+              <span class="live-dot" style="background:#f43f5e;"></span>
+              <span>หน้าต่างเพย์เยอร์ลอย (กำลังเล่น)</span>
+            </div>
+            <button type="button" class="btn-dock-dismiss" id="dismiss-floating-dock-btn" title="เก็บหน้าต่างเพย์เยอร์ลอยกลับที่เดิม">✕ เก็บจอลอย</button>
+          </div>
+          <div class="hero-grid">
+            <div class="hero-info-col">
+              <div class="hero-badges-row">
+                <span class="live-pill"><span class="live-dot"></span> LIVE STREAM</span>
+                <span class="now-playing-label" id="current-cat">พร้อมใช้งาน</span>
+              </div>
+              <h1 class="now-playing-title" id="current-title">เลือกช่องเพื่อรับชม</h1>
+              <p class="hero-desc">
+                เลือกรับชมทีวีสด กีฬา ภาพยนตร์ และซีรีส์จากกริดด้านล่าง รองรับการควบคุมด้วยรีโมทสมาร์ททีวีและการขยายหน้าจอเต็มจอ
+              </p>
+              <div class="status-msg" id="error-msg" role="alert"></div>
+
+              <!-- Action Buttons Row (Fullscreen Button Add-on attaches here) -->
+              <div class="now-playing-bar">
+                <button type="button" id="reopen-addon-btn" style="display:none; background:linear-gradient(135deg, #f43f5e, #9333ea); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-size:0.86rem; font-weight:700; white-space:nowrap; cursor:pointer; box-shadow:0 4px 14px rgba(244,63,94,0.35);">🗂️ เปิดหน้าต่างเลือกซีรีส์ / ตอน</button>
+              </div>
+            </div>
+
+            <div class="player-stage-col">
+              <div class="player-wrapper">
+                <video id="tv-video" controls playsinline webkit-playsinline referrerpolicy="no-referrer"></video>
+                <div id="player-placeholder" class="player-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <h2>ยังไม่ได้เลือกช่องรายการ</h2>
+                  <p>คลิกเลือกช่องจากการ์ดด้านล่างเพื่อเริ่มรับชมทันที</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Episode Bar for Series / Sub-stations -->
+          <div class="episode-bar" id="episode-bar">
+            <div class="episode-bar-header">
+              <span id="episode-bar-title">เลือกช่องย่อย / ตอนรับชม</span>
+              <button type="button" id="episode-bar-expand-btn" style="display:none; background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:5px 12px; border-radius:8px; font-size:0.76rem; font-weight:600; cursor:pointer;">🗂️ เปิดแบบ Multi-Window</button>
+            </div>
+            <div class="episode-list" id="episode-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Poster Cards Grid Section -->
+      <section class="catalog-section" aria-label="รายการช่องทั้งหมด">
+        <div class="catalog-toolbar">
+          <h2 class="section-title">
+            <span style="color:#f43f5e;">🎬</span>
+            <span>เลือกช่องทีวี & บันเทิง (Cinema Grid)</span>
+          </h2>
+          <div class="search-box-wrap">
+            <input type="text" id="search-input" placeholder="ค้นหาชื่อช่องรายการ, ละคร, ภาพยนตร์..." aria-label="ค้นหาชื่อช่องรายการ">
           </div>
         </div>
-        <div class="now-playing-bar">
-          <div class="now-playing-info">
-            <div class="now-playing-label" id="current-cat">พร้อมใช้งาน</div>
-            <div class="now-playing-title" id="current-title">เลือกช่องเพื่อรับชม</div>
-            <div class="status-msg" id="error-msg" role="alert"></div>
-          </div>
-          <button type="button" id="reopen-addon-btn" style="display:none; background:linear-gradient(135deg, #8b5cf6, #06b6d4); color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:0.8rem; font-weight:700; white-space:nowrap; cursor:pointer;">🗂️ เปิดหน้าต่างเลือกซีรีส์ / ตอน</button>
-        </div>
-        <div class="episode-bar" id="episode-bar">
-          <div class="episode-bar-header">
-            <span id="episode-bar-title">เลือกช่องย่อย / ตอนรับชม</span>
-            <button type="button" id="episode-bar-expand-btn" style="display:none; background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">🗂️ เปิดแบบ Multi-Window</button>
-          </div>
-          <div class="episode-list" id="episode-list"></div>
-        </div>
+
+        <div id="channel-list" class="channel-list"></div>
       </section>
     </div>
-
-    <section class="card" aria-label="รายการช่องทั้งหมด">
-      <div class="section-header">
-        <h2 class="section-title">รายการช่องทีวี & บันเทิง</h2>
-      </div>
-      <div class="filter-bar">
-        <input type="text" id="search-input" placeholder="ค้นหาชื่อช่องรายการ, ละคร, ภาพยนตร์..." aria-label="ค้นหาชื่อช่องรายการ">
-      </div>
-      <div class="channels-body">
-        <div class="category-tabs" id="category-tabs" role="tablist" aria-orientation="vertical">
-          <button type="button" class="tab-btn active" data-cat="ทั้งหมด">ทั้งหมด</button>
-          <button type="button" class="tab-btn" data-cat="ฟรีทีวี">ฟรีทีวี</button>
-          <button type="button" class="tab-btn" data-cat="ข่าวสาร">ข่าวสาร</button>
-          <button type="button" class="tab-btn" data-cat="ทั่วไป">ทั่วไป</button>
-          <button type="button" class="tab-btn" data-cat="กีฬา">กีฬา</button>
-          <button type="button" class="tab-btn" data-cat="ภาพยนตร์">ภาพยนตร์</button>
-          <button type="button" class="tab-btn" data-cat="สารคดี">สารคดี</button>
-          <button type="button" class="tab-btn" data-cat="บันเทิง">บันเทิง</button>
-          <button type="button" class="tab-btn" data-cat="เพลง">เพลง</button>
-          <button type="button" class="tab-btn" data-cat="ละครซีรีย์">ละครซีรีย์</button>
-          <button type="button" class="tab-btn" data-cat="Movies">Movies</button>
-          <button type="button" class="tab-btn" data-cat="ซีรี่ย์แนวตั้ง">ซีรี่ย์แนวตั้ง</button>
-        </div>
-        <div id="channel-list" class="channel-list"></div>
-      </div>
-    </section>
   </main>
 
   <script>
+    function cleanMediaStreamUrl(rawUrl) {
+      let url = String(rawUrl || '').trim();
+      if (!url) return '';
+      if (url.includes('|')) url = url.split('|')[0].trim();
+      url = url.replace(/^wiseplay:\/\/(https?:\/\/)/i, '$1');
+      if (/^wiseplay:\/\//i.test(url)) {
+        const rest = url.replace(/^wiseplay:\/\//i, '').trim();
+        if (rest && !rest.startsWith('intent://')) {
+          url = /^https?:\/\//i.test(rest) ? rest : ('https://' + rest);
+        }
+      }
+      if (url.startsWith('//')) {
+        url = 'https:' + url;
+      }
+      return url;
+    }
+
+    function extractStreamUrlFromObj(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      const direct = obj.url || obj.stream || obj.link || obj.file || obj.src || obj.playUrl || obj.play_url || obj.videoUrl || obj.video_url || obj.streamUrl || obj.stream_url || obj.m3u8 || obj.mp4 || '';
+      if (direct && typeof direct === 'string') return direct.trim();
+      if (Array.isArray(obj.sources) && obj.sources.length > 0) {
+        const s0 = obj.sources[0];
+        if (typeof s0 === 'string') return s0.trim();
+        if (s0 && typeof s0 === 'object') {
+          return String(s0.url || s0.file || s0.src || s0.stream || '').trim();
+        }
+      }
+      return '';
+    }
+
     function isDirectMediaStreamUrl(urlStr) {
-      const clean = String(urlStr || '').trim().replace(/^wiseplay:\/\//i, '').toLowerCase();
+      const clean = cleanMediaStreamUrl(urlStr).toLowerCase();
       if (!clean) return false;
-      if (/\.(m3u8|mp4|ts|mkv|webm|mov|avi|flv|mpd|ogg)($|\?|#)/i.test(clean)) return true;
-      if (clean.includes('master.txt') || clean.includes('/hls/') || clean.includes('chunklist') || clean.includes('index.m3u8')) return true;
+      if (/\.(m3u8|mp4|ts|mkv|webm|mov|avi|flv|mpd|ogg|m4v)($|\?|#)/i.test(clean)) return true;
+      if (clean.includes('master.txt') || clean.includes('/hls/') || clean.includes('chunklist') || clean.includes('index.m3u8') || clean.includes('.m3u8')) return true;
       return false;
     }
 
     function isPlaylistUrl(urlStr) {
-      const lower = String(urlStr || '').trim().toLowerCase();
+      const raw = String(urlStr || '').trim();
+      const lower = cleanMediaStreamUrl(raw).toLowerCase();
       if (!lower || isDirectMediaStreamUrl(lower)) return false;
-      return lower.startsWith('wiseplay://') || lower.includes('workers.dev/playlist') || lower.endsWith('.w3u') || lower.includes('.w3u?') || lower.endsWith('.m3u') || lower.endsWith('.json') || lower.includes('pastebin.com/') || lower.includes('rentry.co/') || lower.includes('raw.githubusercontent.com/');
+      return raw.toLowerCase().startsWith('wiseplay://') || lower.includes('workers.dev/playlist') || lower.endsWith('.w3u') || lower.includes('.w3u?') || lower.endsWith('.m3u') || lower.includes('.m3u?') || lower.endsWith('.json') || lower.includes('.json?') || lower.includes('pastebin.com/') || lower.includes('rentry.co/') || lower.includes('raw.githubusercontent.com/');
     }
 
     function isWiseplayRequiredItem(itemOrUrl) {
       if (!itemOrUrl) return false;
-      const rawUrl = (typeof itemOrUrl === 'string' ? itemOrUrl : (itemOrUrl.url || '')).trim();
+      const rawUrl = (typeof itemOrUrl === 'string' ? itemOrUrl : extractStreamUrlFromObj(itemOrUrl)).trim();
       if (!rawUrl) return false;
       const lower = rawUrl.toLowerCase();
-      const stripped = lower.replace(/^wiseplay:\/\//i, '');
-      if (isDirectMediaStreamUrl(stripped) && /^https?:\/\//i.test(stripped)) return false;
+      if (lower.includes('|referer=') || lower.includes('|user-agent=') || lower.includes('|origin=') || lower.includes('|cookie=')) {
+        return true;
+      }
+      const cleaned = cleanMediaStreamUrl(rawUrl);
       if (typeof itemOrUrl === 'object') {
         const playerProp = String(itemOrUrl.player || itemOrUrl.app || '').toLowerCase();
-        if ((playerProp === 'wiseplay' || itemOrUrl.wiseplay === true) && !isDirectMediaStreamUrl(stripped)) return true;
+        if (playerProp === 'wiseplay' || itemOrUrl.wiseplay === true || itemOrUrl.forceWiseplay === true) return true;
+        if (itemOrUrl.referer || itemOrUrl.referrer || itemOrUrl.userAgent || itemOrUrl.user_agent || itemOrUrl.headers) return true;
       }
-      return (lower.startsWith('wiseplay://') && !isDirectMediaStreamUrl(stripped)) || (lower.startsWith('intent://') && lower.includes('com.wiseplay')) || lower.endsWith('.w3u');
+      if (isDirectMediaStreamUrl(cleaned) && /^https?:\/\//i.test(cleaned)) return false;
+      if (isPlaylistUrl(rawUrl) && /^https?:\/\//i.test(cleaned)) return false;
+      return (lower.startsWith('intent://') && lower.includes('com.wiseplay')) || lower.startsWith('wiseplay://');
     }
 
-    function launchWiseplayApp(targetUrl) {
-      const cleanUrl = String(targetUrl || '').trim();
-      if (!cleanUrl || cleanUrl === '#' || cleanUrl.startsWith('about:')) return false;
+    function isDramaSeriesForceWiseplay(categoryOrChannel) {
+      if (!categoryOrChannel) return false;
+      const cat = typeof categoryOrChannel === 'string'
+        ? categoryOrChannel
+        : String(categoryOrChannel.category || categoryOrChannel.group || '');
+      const lower = cat.trim().toLowerCase();
+      return (
+        lower.includes('ละคร') ||
+        lower.includes('ซีรีย์') ||
+        lower.includes('ซีรีส์') ||
+        lower.includes('ซีรี่') ||
+        lower.includes('แนวตั้ง') ||
+        lower.includes('series')
+      );
+    }
+
+    function buildWiseplayUrlWithMeta(rawUrl, metaObj) {
+      let fullUrl = String(rawUrl || '').trim();
+      if (!fullUrl) return '';
+      if (metaObj && typeof metaObj === 'object' && !fullUrl.includes('|')) {
+        const ref = String(metaObj.referer || metaObj.referrer || (metaObj.rawObj && (metaObj.rawObj.referer || metaObj.rawObj.referrer)) || '').trim();
+        const ua = String(metaObj.userAgent || metaObj.user_agent || (metaObj.rawObj && (metaObj.rawObj.userAgent || metaObj.rawObj.user_agent)) || '').trim();
+        const parts = [];
+        if (ref) parts.push('Referer=' + ref);
+        if (ua) parts.push('User-Agent=' + ua);
+        if (parts.length > 0) {
+          fullUrl = fullUrl + '|' + parts.join('&');
+        }
+      }
+      return fullUrl;
+    }
+
+    function launchWiseplayApp(targetUrl, metaObj = null) {
+      const raw = buildWiseplayUrlWithMeta(targetUrl, metaObj);
+      if (!raw || raw === '#' || raw.startsWith('about:')) return false;
+      const cleanUrl = raw.includes('|') ? raw.split('|')[0].trim() : raw;
       try {
         if (window.Android && typeof window.Android.openWiseplay === 'function') {
-          window.Android.openWiseplay(cleanUrl); return true;
-        }
-        const isAndroid = /Android/i.test(navigator.userAgent || '');
-        if (isAndroid) {
-          const cleanNoScheme = cleanUrl.replace(/^wiseplay:\/\//i, '').replace(/^https?:\/\//i, '');
-          const intentUrl = 'intent://' + cleanNoScheme + '#Intent;scheme=https;package=com.wiseplay;action=android.intent.action.VIEW;end';
-          const a = document.createElement('a');
-          a.href = intentUrl; a.style.display = 'none';
-          document.body.appendChild(a); a.click();
-          setTimeout(() => a.remove(), 1000);
+          window.Android.openWiseplay(raw);
           return true;
         }
+        if (window.Android && typeof window.Android.playInWiseplay === 'function') {
+          window.Android.playInWiseplay(raw);
+          return true;
+        }
+        let intentUrl = raw;
+        if (!/^intent:\/\//i.test(raw)) {
+          const withoutWiseplay = cleanUrl.replace(/^wiseplay:\/\//i, '').trim();
+          const scheme = /^http:\/\//i.test(withoutWiseplay) ? 'http' : 'https';
+          const cleanNoScheme = withoutWiseplay.replace(/^https?:\/\//i, '');
+          intentUrl = 'intent://' + cleanNoScheme + '#Intent;scheme=' + scheme + ';package=com.wiseplay;action=android.intent.action.VIEW;end';
+        }
+        try {
+          window.location.href = intentUrl;
+        } catch (navErr) {
+          const a = document.createElement('a');
+          a.href = intentUrl;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 1000);
+        }
+        return true;
       } catch (e) {}
       return false;
     }
@@ -881,6 +2128,8 @@
       let mpegtsPlayer = null;
       let lastMultiWindowChannel = null;
       let playbackSessionId = 0;
+      let playbackWatchdogTimer = null;
+      let wiseplayAutoLaunchedSession = -1;
 
       const videoEl = document.getElementById('tv-video');
       const placeholderEl = document.getElementById('player-placeholder');
@@ -888,6 +2137,9 @@
       const currentCatEl = document.getElementById('current-cat');
       const errorMsgEl = document.getElementById('error-msg');
       const reopenAddonBtn = document.getElementById('reopen-addon-btn');
+      const heroSlotEl = document.getElementById('hero-spotlight-slot');
+      const heroCardEl = document.getElementById('hero-spotlight-card');
+      const dismissDockBtn = document.getElementById('dismiss-floating-dock-btn');
       const episodeBarEl = document.getElementById('episode-bar');
       const episodeBarTitleEl = document.getElementById('episode-bar-title');
       const episodeBarExpandBtn = document.getElementById('episode-bar-expand-btn');
@@ -906,67 +2158,407 @@
       const mwContent = document.getElementById('mw-content');
       let mwWindowStack = [];
       let mwSearchQuery = '';
+      let cachedNormalizedChannels = [];
+      let searchDebounceTimer = null;
+      let mwSearchDebounceTimer = null;
+      let floatingDockHistoryPushed = false;
+      let isHandlingPopStateBack = false;
+
+      function pushOverlayBackTrap(tag) {
+        try {
+          if (window.history && typeof window.history.pushState === 'function') {
+            window.history.pushState({ dooduaikanOverlay: tag, t: Date.now() }, '');
+          }
+        } catch (e) {}
+      }
+
+      function isLandscapeScreen() {
+        return window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+      }
+
+      function activateLandscapeFloatingPlayer() {
+        if (!heroCardEl || !heroSlotEl) return;
+        if (isLandscapeScreen()) {
+          if (!heroCardEl.classList.contains('landscape-floating-active')) {
+            const h = heroCardEl.offsetHeight;
+            if (h > 0) heroSlotEl.style.minHeight = h + 'px';
+            heroCardEl.classList.add('landscape-floating-active');
+            if (!floatingDockHistoryPushed) {
+              floatingDockHistoryPushed = true;
+              pushOverlayBackTrap('floating-dock');
+            }
+          }
+          setTimeout(() => {
+            const fsBtn = document.getElementById('custom-fullscreen-btn');
+            if (fsBtn) {
+              try { fsBtn.focus({ preventScroll: true }); } catch (e) { fsBtn.focus(); }
+            }
+          }, 60);
+        } else {
+          heroSlotEl.style.minHeight = '';
+          heroCardEl.classList.remove('landscape-floating-active');
+          floatingDockHistoryPushed = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function dismissLandscapeFloatingPlayer(fromBackNavigation = false) {
+        if (!heroCardEl || !heroSlotEl) return;
+        const wasActive = heroCardEl.classList.contains('landscape-floating-active');
+        heroCardEl.classList.remove('landscape-floating-active');
+        heroSlotEl.style.minHeight = '';
+        if (wasActive && floatingDockHistoryPushed) {
+          floatingDockHistoryPushed = false;
+          if (!fromBackNavigation && !isHandlingPopStateBack) {
+            try {
+              if (window.history && window.history.state && window.history.state.dooduaikanOverlay === 'floating-dock') {
+                isHandlingPopStateBack = true;
+                window.history.back();
+                setTimeout(() => { isHandlingPopStateBack = false; }, 120);
+              }
+            } catch (e) {
+              isHandlingPopStateBack = false;
+            }
+          }
+        }
+      }
+
+      if (dismissDockBtn) {
+        dismissDockBtn.onclick = () => dismissLandscapeFloatingPlayer(false);
+      }
+
+      window.__dismissLandscapeFloatingFromBack = function () {
+        if (heroCardEl && heroCardEl.classList.contains('landscape-floating-active')) {
+          dismissLandscapeFloatingPlayer(true);
+          const activeCh = document.querySelector('#channel-list .channel-item.active') || document.querySelector('#channel-list .channel-item');
+          if (activeCh) {
+            try { activeCh.focus({ preventScroll: true }); } catch (e) { activeCh.focus(); }
+          }
+          return true;
+        }
+        return false;
+      };
+
+      window.addEventListener('popstate', () => {
+        if (isHandlingPopStateBack) return;
+        const playerWrapperEl = document.querySelector('.player-wrapper');
+        const isFullscreenNow = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          (playerWrapperEl && playerWrapperEl.classList.contains('is-pseudo-fullscreen'))
+        );
+        if (isFullscreenNow) {
+          const fsBtn = document.getElementById('custom-fullscreen-btn');
+          if (fsBtn) fsBtn.click();
+          return;
+        }
+        if (mwOverlay && mwOverlay.classList.contains('active')) {
+          if (mwWindowStack.length > 1) {
+            mwWindowStack.pop();
+            renderCurrentMultiWindowView();
+            pushOverlayBackTrap('multi-window');
+          } else {
+            closeMultiWindowOverlay();
+          }
+          return;
+        }
+        const noticeModal = document.getElementById('notice-modal');
+        if (noticeModal && noticeModal.classList.contains('active')) {
+          if (typeof closeNoticeModal === 'function') closeNoticeModal();
+          return;
+        }
+        const donateModal = document.getElementById('donate-modal');
+        if (donateModal && donateModal.classList.contains('active')) {
+          if (typeof closeDonateModal === 'function') closeDonateModal();
+          return;
+        }
+        if (heroCardEl && heroCardEl.classList.contains('landscape-floating-active')) {
+          floatingDockHistoryPushed = false;
+          dismissLandscapeFloatingPlayer(true);
+          const activeCh = document.querySelector('#channel-list .channel-item.active') || document.querySelector('#channel-list .channel-item');
+          if (activeCh) {
+            try { activeCh.focus({ preventScroll: true }); } catch (e) { activeCh.focus(); }
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!isLandscapeScreen()) {
+          dismissLandscapeFloatingPlayer();
+        }
+      });
+
+      function clearPlaybackWatchdog() {
+        if (playbackWatchdogTimer) {
+          clearTimeout(playbackWatchdogTimer);
+          playbackWatchdogTimer = null;
+        }
+      }
 
       function destroyActivePlayers() {
-        if (hlsInstance) { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
-        if (mpegtsPlayer) { try { mpegtsPlayer.destroy(); } catch (e) {} mpegtsPlayer = null; }
+        clearPlaybackWatchdog();
+        if (hlsInstance) {
+          try {
+            hlsInstance.stopLoad();
+            hlsInstance.detachMedia();
+            hlsInstance.destroy();
+          } catch (e) {}
+          hlsInstance = null;
+        }
+        if (mpegtsPlayer) {
+          try {
+            mpegtsPlayer.unload();
+            mpegtsPlayer.detachMediaElement();
+            mpegtsPlayer.destroy();
+          } catch (e) {}
+          mpegtsPlayer = null;
+        }
+      }
+
+      function triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj = null) {
+        if (currentSession !== playbackSessionId) return;
+        if (wiseplayAutoLaunchedSession === currentSession) return;
+        wiseplayAutoLaunchedSession = currentSession;
+        destroyActivePlayers();
+        if (videoEl) {
+          videoEl.onerror = null;
+          try { videoEl.pause(); } catch (e) {}
+        }
+        showWiseplayFallbackNotice(rawUrl, metaObj);
+        launchWiseplayApp(rawUrl, metaObj);
+      }
+
+      function setActiveChannelHighlight(channelId) {
+        activeChannelId = channelId;
+        const items = channelListEl.querySelectorAll('.channel-item');
+        for (let i = 0; i < items.length; i++) {
+          const el = items[i];
+          el.classList.toggle('active', el.getAttribute('data-id') === String(channelId));
+        }
+      }
+
+      function getSubStationsArray(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        const arr = obj.stations || obj.episodes || obj.items || obj.list || obj.videos || obj.streams;
+        return (Array.isArray(arr) && arr.length > 0) ? arr : null;
+      }
+
+      function getSubGroupsArray(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        const arr = obj.groups || obj.categories || obj.folders || obj.seasons || obj.playlists;
+        return (Array.isArray(arr) && arr.length > 0) ? arr : null;
       }
 
       function isSeriesMultiWindowChannel(channel) {
         if (!channel) return false;
         const cat = String(channel.category || '').trim();
-        return cat.includes('ซีรีส์') || cat.includes('ซีรี่') || cat.includes('ละคร') || cat.includes('Movies') || cat.includes('ภาพยนตร์') || cat.includes('แนวตั้ง') || cat.toLowerCase().includes('series') || Boolean((channel.stations && channel.stations.length > 0) || (channel.groups && channel.groups.length > 0));
+        const rawUrl = String(channel.url || '').trim();
+        return cat.includes('ซีรีส์') || cat.includes('ซีรี่') || cat.includes('ละคร') || cat.includes('Movies') || cat.includes('ภาพยนตร์') || cat.includes('แนวตั้ง') || cat.toLowerCase().includes('series') || Boolean((channel.stations && channel.stations.length > 0) || (channel.groups && channel.groups.length > 0)) || isPlaylistUrl(rawUrl);
       }
 
       function normalizeItem(item, index) {
-        const hasStations = Array.isArray(item.stations) && item.stations.length > 0;
-        const hasGroups = Array.isArray(item.groups) && item.groups.length > 0;
+        const subStations = getSubStationsArray(item);
+        const subGroups = getSubGroupsArray(item);
+        const hasStations = Boolean(subStations);
+        const hasGroups = Boolean(subGroups);
         if (!item._uid) item._uid = item.id || ('item_' + (index + 1));
+        const itemUrl = extractStreamUrlFromObj(item) || (hasStations ? extractStreamUrlFromObj(subStations[0]) : '');
         return {
           id: item._uid,
-          name: item.name || 'ไม่มีชื่อรายการ',
-          category: item.category || ((hasStations || hasGroups) ? 'ละครซีรีย์' : 'ทั่วไป'),
-          logo: item.logo || item.image || (hasStations && item.stations[0].image) || (hasGroups && item.groups[0].image) || '',
-          url: item.url || (hasStations ? (item.stations[0].url || '') : ''),
+          name: item.name || item.title || 'ไม่มีชื่อรายการ',
+          category: item.category || item.group || ((hasStations || hasGroups) ? 'ละครซีรีย์' : 'ทั่วไป'),
+          logo: item.logo || item.image || item.poster || item.thumb || (hasStations && (subStations[0].image || subStations[0].logo)) || (hasGroups && (subGroups[0].image || subGroups[0].logo)) || '',
+          url: itemUrl,
           referer: item.referer || item.referrer || '',
-          subtitle: item.subtitle || '',
-          stations: hasStations ? item.stations : null,
-          groups: hasGroups ? item.groups : null,
+          subtitle: item.subtitle || item.info || '',
+          stations: subStations,
+          groups: subGroups,
           rawObj: item,
           rawIndex: index
         };
+      }
+
+      function parseM3UTextToNodes(m3uText, fallbackImage = '') {
+        const lines = String(m3uText || '').split(/\r?\n/);
+        const nodes = [];
+        let pendingName = '';
+        let pendingLogo = fallbackImage;
+        let pendingGroup = '';
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          if (line.startsWith('#EXTINF')) {
+            const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
+            const groupMatch = line.match(/group-title="([^"]+)"/i);
+            const commaIdx = line.lastIndexOf(',');
+            pendingName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+            pendingLogo = (logoMatch && logoMatch[1]) ? logoMatch[1].trim() : fallbackImage;
+            pendingGroup = (groupMatch && groupMatch[1]) ? groupMatch[1].trim() : '';
+          } else if (!line.startsWith('#')) {
+            const cleanedUrl = cleanMediaStreamUrl(line);
+            if (/^https?:\/\//i.test(cleanedUrl)) {
+              const epIdx = nodes.length + 1;
+              nodes.push({
+                name: pendingName || ('ตอนที่ ' + epIdx),
+                info: pendingGroup || '',
+                image: pendingLogo || fallbackImage,
+                url: line
+              });
+            }
+            pendingName = '';
+            pendingLogo = fallbackImage;
+            pendingGroup = '';
+          }
+        }
+        return nodes;
       }
 
       function parseHierarchicalNodesFromJson(obj, fallbackImage = '') {
         if (!obj) return [];
         if (Array.isArray(obj)) {
           let arr = [];
-          obj.forEach(it => { arr = arr.concat(parseHierarchicalNodesFromJson(it, fallbackImage)); });
+          obj.forEach((it, idx) => {
+            if (it && typeof it === 'object') {
+              const sub = parseHierarchicalNodesFromJson(it, it.image || it.logo || fallbackImage);
+              const itUrl = extractStreamUrlFromObj(it);
+              if (sub.length > 0 && (it.name || it.title) && (getSubGroupsArray(it) || getSubStationsArray(it))) {
+                arr.push({
+                  name: it.name || it.title || ('รายการที่ ' + (idx + 1)),
+                  info: sub.length + ' รายการ',
+                  image: it.image || it.logo || fallbackImage,
+                  isGroup: true,
+                  children: sub
+                });
+              } else if (sub.length > 0) {
+                arr = arr.concat(sub);
+              } else if (itUrl) {
+                arr.push({
+                  name: it.name || it.title || ('ตอนที่ ' + (idx + 1)),
+                  info: it.info || it.subtitle || '',
+                  image: it.image || it.logo || fallbackImage,
+                  isGroup: isPlaylistUrl(itUrl),
+                  playlistUrl: isPlaylistUrl(itUrl) ? itUrl : '',
+                  url: itUrl,
+                  referer: it.referer || it.referrer || ''
+                });
+              }
+            }
+          });
           return arr;
         }
         if (typeof obj === 'object') {
-          const nodeImg = obj.image || obj.logo || fallbackImage || '';
+          const nodeImg = obj.image || obj.logo || obj.poster || fallbackImage || '';
           const children = [];
-          if (Array.isArray(obj.groups) && obj.groups.length > 0) {
-            obj.groups.forEach((g, idx) => {
-              const gImg = g.image || g.logo || nodeImg;
+          const subGroups = getSubGroupsArray(obj);
+          if (subGroups) {
+            subGroups.forEach((g, idx) => {
+              if (!g || typeof g !== 'object') return;
+              const gImg = g.image || g.logo || g.poster || nodeImg;
               const sub = parseHierarchicalNodesFromJson(g, gImg);
+              const gUrl = extractStreamUrlFromObj(g);
               if (sub.length > 0) {
-                children.push({ name: g.name || ('หมวดที่ ' + (idx + 1)), info: sub.length + ' รายการ', image: gImg, isGroup: true, children: sub });
-              } else if (g.url) {
-                children.push({ name: g.name || ('รายการที่ ' + (idx + 1)), info: g.info || '', image: gImg, url: g.url });
+                children.push({
+                  name: g.name || g.title || ('หมวดที่ ' + (idx + 1)),
+                  info: sub.length + ' รายการ',
+                  image: gImg,
+                  isGroup: true,
+                  children: sub
+                });
+              } else if (gUrl) {
+                const isPl = isPlaylistUrl(gUrl);
+                children.push({
+                  name: g.name || g.title || ('รายการที่ ' + (idx + 1)),
+                  info: g.info || (isPl ? 'เพลย์ลิสต์ย่อย' : ''),
+                  image: gImg,
+                  isGroup: isPl,
+                  playlistUrl: isPl ? gUrl : '',
+                  url: gUrl,
+                  referer: g.referer || g.referrer || ''
+                });
               }
             });
           }
-          if (Array.isArray(obj.stations) && obj.stations.length > 0) {
-            obj.stations.forEach((st, idx) => {
-              const stUrl = String(st.url || st.stream || st.link || st.file || st.src || '').trim();
+          const subStations = getSubStationsArray(obj);
+          if (subStations) {
+            subStations.forEach((st, idx) => {
+              if (!st) return;
+              if (typeof st === 'string') {
+                const sUrl = st.trim();
+                if (sUrl) {
+                  children.push({
+                    name: 'ตอนที่ ' + (idx + 1),
+                    info: obj.name || '',
+                    image: nodeImg,
+                    url: sUrl
+                  });
+                }
+                return;
+              }
+              const stImg = st.image || st.logo || st.poster || nodeImg;
+              const sub = parseHierarchicalNodesFromJson(st, stImg);
+              if (sub.length > 0) {
+                children.push({
+                  name: st.name || st.title || ('หมวดที่ ' + (idx + 1)),
+                  info: sub.length + ' รายการ',
+                  image: stImg,
+                  isGroup: true,
+                  children: sub
+                });
+                return;
+              }
+              const stUrl = extractStreamUrlFromObj(st);
               if (stUrl) {
-                children.push({ name: st.name || ('ตอนที่ ' + (idx + 1)), info: st.info || obj.name || '', image: st.image || st.logo || nodeImg, url: stUrl });
+                const isPl = isPlaylistUrl(stUrl);
+                children.push({
+                  name: st.name || st.title || ('ตอนที่ ' + (idx + 1)),
+                  info: st.info || st.subtitle || obj.name || '',
+                  image: stImg,
+                  isGroup: isPl,
+                  playlistUrl: isPl ? stUrl : '',
+                  url: stUrl,
+                  referer: st.referer || st.referrer || obj.referer || ''
+                });
               }
             });
           }
           return children;
+        }
+        return [];
+      }
+
+      async function fetchExternalPlaylistNodes(rawPlaylistUrl, fallbackImage = '') {
+        const cleanUrl = cleanMediaStreamUrl(rawPlaylistUrl);
+        if (!cleanUrl) return [];
+        let res;
+        try {
+          res = await fetch(cleanUrl, { method: 'GET', cache: 'no-store' });
+        } catch (e) {
+          return [];
+        }
+        if (!res || !res.ok) return [];
+        const text = await res.text();
+        const trimmed = String(text || '').replace(/^\uFEFF/, '').trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            return parseHierarchicalNodesFromJson(parsed, fallbackImage);
+          } catch (jsonErr) {
+            try {
+              const sanitized = trimmed
+                .replace(/,\s*([}\]])/g, '$1')
+                .replace(/\/\/[^\r\n]*/g, '');
+              const parsed2 = JSON.parse(sanitized);
+              return parseHierarchicalNodesFromJson(parsed2, fallbackImage);
+            } catch (e2) {
+              return [];
+            }
+          }
+        }
+        if (trimmed.includes('#EXTINF') || trimmed.startsWith('#EXTM3U')) {
+          return parseM3UTextToNodes(trimmed, fallbackImage);
         }
         return [];
       }
@@ -995,6 +2587,9 @@
         const filtered = allItems.filter(it => !mwSearchQuery || String(it.name || '').toLowerCase().includes(mwSearchQuery.toLowerCase()));
         if (mwStatusInfo) mwStatusInfo.textContent = 'แสดง ' + filtered.length + ' รายการ';
 
+        const parentChannelContext = currentView.parentChannel || lastMultiWindowChannel || { name: currentView.title, category: 'ละครซีรีย์' };
+        const forceWiseplayForSeries = isDramaSeriesForceWiseplay(parentChannelContext);
+
         const grid = document.createElement('div');
         grid.className = 'mw-grid';
         filtered.forEach((item, idx) => {
@@ -1002,35 +2597,67 @@
           const card = document.createElement('div');
           card.className = 'mw-card' + (!isFolder && item.url === activePlayingStreamUrl ? ' active-playing' : '');
           card.setAttribute('tabindex', '0');
+          const defaultSubText = isFolder
+            ? 'คลิกเพื่อเปิดดูตอน'
+            : (forceWiseplayForSeries ? '📲 คลิกเพื่อเปิดเล่นใน Wiseplay' : 'คลิกเพื่อเล่น');
           card.innerHTML = `
             <div class="mw-card-poster">
-              <span class="mw-card-type-tag ${isFolder ? '' : 'ep'}">${isFolder ? '📁 หมวด/เรื่อง' : ('▶ ตอนที่ ' + (idx + 1))}</span>
+              <span class="mw-card-type-tag ${isFolder ? '' : 'ep'}">${isFolder ? '📁 หมวด/เรื่อง' : (forceWiseplayForSeries ? ('📲 ตอนที่ ' + (idx + 1)) : ('▶ ตอนที่ ' + (idx + 1)))}</span>
               ${item.image ? `<img src="${item.image}" alt="" loading="lazy">` : `<div class="mw-card-icon">${isFolder ? '🗂️' : '🎬'}</div>`}
             </div>
             <div class="mw-card-title">${item.name || ('รายการที่ ' + (idx + 1))}</div>
-            <div class="mw-card-sub">${item.info || (isFolder ? 'คลิกเพื่อเปิดดูตอน' : 'คลิกเพื่อเล่น')}</div>
+            <div class="mw-card-sub">${item.info || defaultSubText}</div>
           `;
-          card.onclick = () => {
-            if (isFolder && Array.isArray(item.children)) {
+          card.onclick = async () => {
+            if (isFolder && Array.isArray(item.children) && item.children.length > 0) {
               mwWindowStack.push({ title: item.name, items: item.children, parentChannel: currentView.parentChannel });
               renderCurrentMultiWindowView();
+            } else if (isFolder && item.playlistUrl) {
+              if (mwStatusInfo) mwStatusInfo.textContent = 'กำลังโหลดเพลย์ลิสต์: ' + (item.name || '') + '...';
+              const extNodes = await fetchExternalPlaylistNodes(item.playlistUrl, item.image);
+              if (extNodes.length > 0) {
+                item.children = extNodes;
+                mwWindowStack.push({ title: item.name, items: extNodes, parentChannel: currentView.parentChannel });
+                renderCurrentMultiWindowView();
+              } else if (forceWiseplayForSeries) {
+                activePlayingStreamUrl = item.playlistUrl;
+                launchWiseplayApp(item.playlistUrl, item);
+              } else {
+                closeMultiWindowOverlay();
+                loadStreamUrl(item.playlistUrl, item);
+                activateLandscapeFloatingPlayer();
+              }
             } else if (item.url) {
-              const parentCh = currentView.parentChannel || lastMultiWindowChannel || { name: currentView.title, category: 'ละครซีรีย์' };
+              const parentCh = parentChannelContext;
               const playable = allItems.filter(x => !x.isGroup && x.url);
               if (playable.length > 0) {
                 parentCh.stations = playable;
                 activeEpisodeIndex = Math.max(0, playable.indexOf(item));
                 renderEpisodes(parentCh);
               }
-              placeholderEl.style.display = 'none';
-              videoEl.classList.add('active');
               currentTitleEl.textContent = (parentCh.name || '') + ' - ' + (item.name || '');
               currentCatEl.textContent = 'หมวดหมู่: ' + (parentCh.category || 'ละครซีรีย์');
               if (reopenAddonBtn) reopenAddonBtn.style.display = 'inline-block';
               if (episodeBarExpandBtn) episodeBarExpandBtn.style.display = 'inline-block';
+
+              if (forceWiseplayForSeries) {
+                activePlayingStreamUrl = item.url;
+                destroyActivePlayers();
+                if (videoEl) { try { videoEl.pause(); } catch (e) {} }
+                if (mwStatusInfo) mwStatusInfo.textContent = '📲 กำลังเปิดในแอป Wiseplay: ' + (item.name || '');
+                const allCards = grid.querySelectorAll('.mw-card');
+                allCards.forEach(c => c.classList.remove('active-playing'));
+                card.classList.add('active-playing');
+                showWiseplayFallbackNotice(item.url, item);
+                launchWiseplayApp(item.url, item);
+                return;
+              }
+
+              placeholderEl.style.display = 'none';
+              videoEl.classList.add('active');
               closeMultiWindowOverlay();
-              loadStreamUrl(item.url);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              loadStreamUrl(item.url, item);
+              activateLandscapeFloatingPlayer();
             }
           };
           grid.appendChild(card);
@@ -1039,24 +2666,39 @@
         mwContent.appendChild(grid);
       }
 
-      function openChannelInMultiWindowAddon(channel) {
-        activeChannelId = channel.id;
+      async function openChannelInMultiWindowAddon(channel) {
         lastMultiWindowChannel = channel;
-        renderChannels();
+        setActiveChannelHighlight(channel.id);
         if (reopenAddonBtn) reopenAddonBtn.style.display = 'inline-block';
         if (episodeBarExpandBtn) episodeBarExpandBtn.style.display = 'inline-block';
         mwWindowStack = [];
-        const nodes = parseHierarchicalNodesFromJson(channel.rawObj || channel, channel.logo);
+        let nodes = parseHierarchicalNodesFromJson(channel.rawObj || channel, channel.logo);
+        if (nodes.length === 0 && channel.url && isPlaylistUrl(channel.url)) {
+          if (mwOverlay) mwOverlay.classList.add('active');
+          if (mwTitleText) mwTitleText.textContent = channel.name || 'กำลังโหลดรายการ...';
+          if (mwStatusInfo) mwStatusInfo.textContent = 'กำลังดึงข้อมูลตอนจากเพลย์ลิสต์...';
+          if (mwContent) mwContent.innerHTML = '<div class="empty-state">กำลังโหลดรายการตอน...</div>';
+          nodes = await fetchExternalPlaylistNodes(channel.url, channel.logo);
+        }
         if (nodes.length > 0) {
           mwWindowStack.push({ title: channel.name, items: nodes, parentChannel: channel });
           openMultiWindowOverlay();
         } else if (channel.url) {
-          placeholderEl.style.display = 'none';
-          videoEl.classList.add('active');
+          closeMultiWindowOverlay();
           currentTitleEl.textContent = channel.name;
           currentCatEl.textContent = 'หมวดหมู่: ' + channel.category;
-          loadStreamUrl(channel.url);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (isDramaSeriesForceWiseplay(channel)) {
+            activePlayingStreamUrl = channel.url;
+            destroyActivePlayers();
+            if (videoEl) { try { videoEl.pause(); } catch (e) {} }
+            showWiseplayFallbackNotice(channel.url, channel);
+            launchWiseplayApp(channel.url, channel);
+            return;
+          }
+          placeholderEl.style.display = 'none';
+          videoEl.classList.add('active');
+          loadStreamUrl(channel.url, channel);
+          activateLandscapeFloatingPlayer();
         }
       }
 
@@ -1066,51 +2708,189 @@
       if (mwSearchInput) {
         mwSearchInput.addEventListener('input', (e) => {
           mwSearchQuery = e.target.value || '';
-          renderCurrentMultiWindowView();
+          if (mwSearchDebounceTimer) clearTimeout(mwSearchDebounceTimer);
+          mwSearchDebounceTimer = setTimeout(() => {
+            renderCurrentMultiWindowView();
+          }, 120);
         });
       }
 
-      function loadStreamUrl(streamUrl) {
-        playbackSessionId++;
-        const currentSession = playbackSessionId;
-        destroyActivePlayers();
-        let url = String(streamUrl || '').trim();
-        if (!url) return;
-        if (url.includes('|')) url = url.split('|')[0].trim();
-        activePlayingStreamUrl = url;
+      function showWiseplayFallbackNotice(rawStreamUrl, metaObj = null) {
+        if (!errorMsgEl) return;
+        errorMsgEl.innerHTML = '';
+        const span = document.createElement('span');
+        span.textContent = '📲 สลับไปเปิดในแอป Wiseplay อัตโนมัติแล้ว ';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText = 'background:#f43f5e;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;margin-left:6px;';
+        btn.textContent = '📲 เปิดใน Wiseplay อีกครั้ง';
+        btn.onclick = () => launchWiseplayApp(rawStreamUrl, metaObj);
+        errorMsgEl.appendChild(span);
+        errorMsgEl.appendChild(btn);
+        errorMsgEl.classList.add('visible');
+      }
 
-        if (isWiseplayRequiredItem(url)) {
-          launchWiseplayApp(url);
-          return;
+      function tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, onFailCallback, metaObj = null) {
+        if (currentSession !== playbackSessionId) return;
+        videoEl.onplaying = () => {
+          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
+        };
+        videoEl.onloadeddata = () => {
+          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
+        };
+        videoEl.onerror = () => {
+          videoEl.onerror = null;
+          if (currentSession !== playbackSessionId) return;
+          if (typeof onFailCallback === 'function') {
+            onFailCallback();
+          } else {
+            triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+          }
+        };
+        videoEl.src = cleanUrl;
+        videoEl.load();
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            if (currentSession !== playbackSessionId) return;
+            const errName = (err && err.name) ? String(err.name) : '';
+            if (errName === 'NotSupportedError') {
+              if (typeof onFailCallback === 'function') {
+                onFailCallback();
+              } else {
+                triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+              }
+            }
+          });
         }
+      }
 
-        const lowerUrl = url.toLowerCase();
-        if (/\.(mp4|mkv|webm|mov)($|\?|#)/i.test(lowerUrl)) {
-          videoEl.src = url;
-          videoEl.load();
-          videoEl.play().catch(() => {});
-          return;
-        }
-
+      function tryHlsPlayback(cleanUrl, rawUrl, currentSession, allowNativeFallback = true, metaObj = null) {
+        if (currentSession !== playbackSessionId) return;
         if (window.Hls && window.Hls.isSupported()) {
-          hlsInstance = new window.Hls({ enableWorker: true });
-          hlsInstance.loadSource(url);
+          let mediaRecoveryAttempts = 0;
+          let networkRetryAttempts = 0;
+          hlsInstance = new window.Hls({
+            enableWorker: true,
+            backBufferLength: 30,
+            maxBufferLength: 30,
+            maxMaxBufferLength: 60,
+            manifestLoadingTimeOut: 9000,
+            manifestLoadingMaxRetry: 1,
+            levelLoadingTimeOut: 9000,
+            fragLoadingTimeOut: 12000
+          });
+          hlsInstance.loadSource(cleanUrl);
           hlsInstance.attachMedia(videoEl);
           hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
             if (currentSession !== playbackSessionId) return;
+            clearPlaybackWatchdog();
+            if (errorMsgEl) errorMsgEl.classList.remove('visible');
             videoEl.play().catch(() => {});
           });
           hlsInstance.on(window.Hls.Events.ERROR, (ev, data) => {
-            if (data && data.fatal) {
-              destroyActivePlayers();
-              videoEl.src = url;
-              videoEl.play().catch(() => launchWiseplayApp(url));
+            if (currentSession !== playbackSessionId || !data || !data.fatal) return;
+            if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveryAttempts < 1) {
+              mediaRecoveryAttempts++;
+              try {
+                hlsInstance.recoverMediaError();
+                return;
+              } catch (e) {}
+            }
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && networkRetryAttempts < 1 && data.details !== 'manifestParsingError' && data.details !== 'manifestLoadError' && data.details !== 'manifestLoadTimeOut') {
+              networkRetryAttempts++;
+              try {
+                hlsInstance.startLoad();
+                return;
+              } catch (e) {}
+            }
+            destroyActivePlayers();
+            if (allowNativeFallback) {
+              tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
+                triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+              }, metaObj);
+            } else {
+              triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
             }
           });
         } else {
-          videoEl.src = url;
-          videoEl.play().catch(() => launchWiseplayApp(url));
+          tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
+            triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+          }, metaObj);
         }
+      }
+
+      function loadStreamUrl(streamUrl, metaObj = null) {
+        playbackSessionId++;
+        const currentSession = playbackSessionId;
+        wiseplayAutoLaunchedSession = -1;
+        destroyActivePlayers();
+        if (videoEl) {
+          videoEl.onerror = null;
+          videoEl.onplaying = null;
+          videoEl.onloadeddata = null;
+          try { videoEl.pause(); } catch (e) {}
+        }
+        if (errorMsgEl) {
+          errorMsgEl.classList.remove('visible');
+          errorMsgEl.textContent = '';
+        }
+
+        const rawUrl = buildWiseplayUrlWithMeta(streamUrl, metaObj);
+        if (!rawUrl) return;
+        const cleanUrl = cleanMediaStreamUrl(rawUrl);
+        if (!cleanUrl) return;
+        activePlayingStreamUrl = rawUrl;
+
+        if (isWiseplayRequiredItem(metaObj || rawUrl)) {
+          triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+          return;
+        }
+
+        clearPlaybackWatchdog();
+        playbackWatchdogTimer = setTimeout(() => {
+          if (currentSession !== playbackSessionId) return;
+          const isStuck = !videoEl || videoEl.readyState < 2 || (videoEl.paused && videoEl.currentTime === 0);
+          if (isStuck) {
+            triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+          }
+        }, 8500);
+
+        const lowerUrl = cleanUrl.toLowerCase();
+        const isExplicitDirectVideo = /\.(mp4|mkv|webm|mov|m4v|ogg|avi|flv)($|\?|#)/i.test(lowerUrl);
+        const isExplicitMpegTs = /\.ts($|\?|#)/i.test(lowerUrl) && !lowerUrl.includes('.m3u8');
+
+        if (isExplicitDirectVideo) {
+          tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
+            tryHlsPlayback(cleanUrl, rawUrl, currentSession, false, metaObj);
+          }, metaObj);
+          return;
+        }
+
+        if (isExplicitMpegTs && window.mpegts && window.mpegts.isSupported()) {
+          try {
+            mpegtsPlayer = window.mpegts.createPlayer({
+              type: 'mse',
+              isLive: true,
+              url: cleanUrl
+            });
+            mpegtsPlayer.attachMediaElement(videoEl);
+            mpegtsPlayer.load();
+            mpegtsPlayer.play().then(() => {
+              if (currentSession === playbackSessionId) clearPlaybackWatchdog();
+            }).catch(() => {});
+            mpegtsPlayer.on(window.mpegts.Events.ERROR, () => {
+              if (currentSession !== playbackSessionId) return;
+              destroyActivePlayers();
+              tryHlsPlayback(cleanUrl, rawUrl, currentSession, true, metaObj);
+            });
+            return;
+          } catch (e) {
+            destroyActivePlayers();
+          }
+        }
+
+        tryHlsPlayback(cleanUrl, rawUrl, currentSession, true, metaObj);
       }
 
       function renderEpisodes(channel) {
@@ -1119,78 +2899,142 @@
           episodeListEl.innerHTML = '';
           return;
         }
+        const forceWiseplay = isDramaSeriesForceWiseplay(channel);
         episodeBarEl.classList.add('visible');
         episodeBarTitleEl.textContent = 'เลือกช่องย่อย / ตอน (' + channel.stations.length + ' รายการ)';
-        episodeListEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
         channel.stations.forEach((st, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ep-btn' + (idx === activeEpisodeIndex ? ' active' : '');
-          btn.textContent = st.name || ('ตอนที่ ' + (idx + 1));
+          const stName = (typeof st === 'object' && st) ? (st.name || st.title || ('ตอนที่ ' + (idx + 1))) : ('ตอนที่ ' + (idx + 1));
+          const stUrl = (typeof st === 'string') ? st : extractStreamUrlFromObj(st);
+          const stMeta = (typeof st === 'object' && st) ? st : channel;
+          btn.textContent = stName;
           btn.onclick = () => {
             activeEpisodeIndex = idx;
             currentTitleEl.textContent = channel.name + ' - ' + btn.textContent;
-            loadStreamUrl(st.url);
-            renderEpisodes(channel);
+            const allEpBtns = episodeListEl.querySelectorAll('.ep-btn');
+            for (let i = 0; i < allEpBtns.length; i++) {
+              allEpBtns[i].classList.toggle('active', i === idx);
+            }
+            if (forceWiseplay) {
+              activePlayingStreamUrl = stUrl;
+              destroyActivePlayers();
+              if (videoEl) { try { videoEl.pause(); } catch (e) {} }
+              showWiseplayFallbackNotice(stUrl, stMeta);
+              launchWiseplayApp(stUrl, stMeta);
+              return;
+            }
+            loadStreamUrl(stUrl, stMeta);
           };
-          episodeListEl.appendChild(btn);
+          frag.appendChild(btn);
         });
+        episodeListEl.innerHTML = '';
+        episodeListEl.appendChild(frag);
       }
 
       function playChannel(channel) {
         if (!channel) return;
-        if (isSeriesMultiWindowChannel(channel) && ((channel.stations && channel.stations.length > 0) || (channel.groups && channel.groups.length > 0))) {
+        if (isSeriesMultiWindowChannel(channel) && ((channel.stations && channel.stations.length > 0) || (channel.groups && channel.groups.length > 0) || isPlaylistUrl(channel.url))) {
           openChannelInMultiWindowAddon(channel);
           return;
         }
-        activeChannelId = channel.id;
+        setActiveChannelHighlight(channel.id);
         activeEpisodeIndex = 0;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        placeholderEl.style.display = 'none';
-        videoEl.classList.add('active');
         currentTitleEl.textContent = channel.name;
         currentCatEl.textContent = 'หมวดหมู่: ' + channel.category;
         renderEpisodes(channel);
-        loadStreamUrl(channel.url);
-        renderChannels();
+        if (isDramaSeriesForceWiseplay(channel)) {
+          activePlayingStreamUrl = channel.url;
+          destroyActivePlayers();
+          if (videoEl) { try { videoEl.pause(); } catch (e) {} }
+          showWiseplayFallbackNotice(channel.url, channel);
+          launchWiseplayApp(channel.url, channel);
+          return;
+        }
+        placeholderEl.style.display = 'none';
+        videoEl.classList.add('active');
+        loadStreamUrl(channel.url, channel);
+        activateLandscapeFloatingPlayer();
       }
 
       function renderChannels() {
-        const normalizedList = channels.map(normalizeItem);
+        const normalizedList = cachedNormalizedChannels.length === channels.length && cachedNormalizedChannels.length > 0
+          ? cachedNormalizedChannels
+          : (cachedNormalizedChannels = channels.map(normalizeItem));
+        const qLower = searchQuery.toLowerCase();
         const filtered = normalizedList.filter(ch => {
           const matchCat = selectedCategory === 'ทั้งหมด' || ch.category === selectedCategory;
-          const matchSearch = ch.name.toLowerCase().includes(searchQuery.toLowerCase());
+          const matchSearch = !qLower || ch.name.toLowerCase().includes(qLower);
           return matchCat && matchSearch;
         });
-        channelListEl.innerHTML = '';
         if (filtered.length === 0) {
           channelListEl.innerHTML = '<div class="empty-state">ไม่พบช่องรายการที่ตรงกับการค้นหา</div>';
           return;
         }
+        const frag = document.createDocumentFragment();
         filtered.forEach(ch => {
           const item = document.createElement('div');
           item.className = 'channel-item' + (ch.id === activeChannelId ? ' active' : '');
+          item.setAttribute('data-id', String(ch.id));
           item.setAttribute('role', 'button');
           item.setAttribute('tabindex', '0');
+
+          const thumb = document.createElement('div');
+          thumb.className = 'channel-thumb';
+
+          const badge = document.createElement('span');
+          badge.className = 'channel-badge-top';
+          badge.textContent = ch.stations ? (ch.stations.length + ' ตอน') : 'LIVE';
+          thumb.appendChild(badge);
+
+          const fallbackAvatar = document.createElement('div');
+          fallbackAvatar.className = 'channel-fallback-avatar';
+          fallbackAvatar.textContent = (ch.name || 'TV').trim().slice(0, 2).toUpperCase();
+
           if (ch.logo) {
             const img = document.createElement('img');
             img.className = 'channel-logo';
             img.src = ch.logo.trim();
             img.alt = ch.name;
             img.loading = 'lazy';
-            img.onerror = () => { img.style.display = 'none'; };
-            item.appendChild(img);
+            img.decoding = 'async';
+            img.onerror = () => {
+              img.style.display = 'none';
+              fallbackAvatar.style.display = 'grid';
+            };
+            fallbackAvatar.style.display = 'none';
+            thumb.appendChild(img);
+            thumb.appendChild(fallbackAvatar);
+          } else {
+            thumb.appendChild(fallbackAvatar);
           }
+
           const meta = document.createElement('div');
           meta.className = 'channel-meta';
-          meta.innerHTML = `<div class="channel-name">${ch.name}</div><div class="channel-cat">${ch.stations ? (ch.category + ' • ' + ch.stations.length + ' ตอน') : ch.category}</div>`;
+          meta.innerHTML = `
+            <div class="channel-cat">${ch.stations ? (ch.category + ' • ' + ch.stations.length + ' ตอน') : ch.category}</div>
+            <div class="channel-name">${ch.name}</div>
+            <div class="channel-bar"><div class="channel-bar-fill"></div></div>
+          `;
+
+          item.appendChild(thumb);
           item.appendChild(meta);
           item.onclick = () => playChannel(ch);
-          channelListEl.appendChild(item);
+          frag.appendChild(item);
         });
+        channelListEl.innerHTML = '';
+        channelListEl.appendChild(frag);
       }
 
-      searchInput.addEventListener('input', e => { searchQuery = e.target.value; renderChannels(); });
+      searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          renderChannels();
+        }, 120);
+      });
       categoryTabs.addEventListener('click', e => {
         const btn = e.target.closest('.tab-btn');
         if (!btn) return;
@@ -1199,9 +3043,10 @@
         renderChannels();
       });
 
-      // ==================== ดึงข้อมูลทั้ง 4 ไฟล์จาก Cloudflare Worker พร้อมกัน ====================
+      // ==================== ดึงข้อมูลทั้ง 5 ไฟล์จาก Cloudflare Worker พร้อมกัน ====================
       const REMOTE_API_URLS = [
         { url: WORKER_BASE_URL + '/channels.json', defaultCat: '' },
+        { url: WORKER_BASE_URL + '/sports.json', defaultCat: 'กีฬา' },
         { url: WORKER_BASE_URL + '/series.json', defaultCat: 'ละครซีรีย์' },
         { url: WORKER_BASE_URL + '/movies.json', defaultCat: 'Movies' },
         { url: WORKER_BASE_URL + '/vertical_series.json', defaultCat: 'ซีรี่ย์แนวตั้ง' }
@@ -1216,10 +3061,17 @@
                 const preloaded = await window.__channelsDataPromise;
                 if (preloaded) return { data: preloaded, defaultCat: endpoint.defaultCat };
               }
-              const res = await fetch(endpoint.url + '?t=' + Date.now(), {
-                method: 'GET', cache: 'no-store', headers: fetchHeaders
-              });
-              const json = res.ok ? await res.json() : [];
+              let res;
+              try {
+                res = await fetch(endpoint.url + '?t=' + Date.now(), {
+                  method: 'GET', cache: 'no-store', headers: fetchHeaders
+                });
+              } catch (corsErr) {
+                res = await fetch(endpoint.url + '?t=' + Date.now(), {
+                  method: 'GET', cache: 'no-store'
+                });
+              }
+              const json = (res && res.ok) ? await res.json() : [];
               return { data: json, defaultCat: endpoint.defaultCat };
             } catch (e) {
               return { data: [], defaultCat: endpoint.defaultCat };
@@ -1233,7 +3085,7 @@
             if (remoteData) {
               const list = Array.isArray(remoteData)
                 ? remoteData
-                : (Array.isArray(remoteData.groups) ? remoteData.groups : (Array.isArray(remoteData.stations) ? remoteData.stations : []));
+                : (Array.isArray(remoteData.groups) ? remoteData.groups : (Array.isArray(remoteData.stations) ? remoteData.stations : (Array.isArray(remoteData.channels) ? remoteData.channels : (Array.isArray(remoteData.items) ? remoteData.items : []))));
               list.forEach(item => {
                 if (item && typeof item === 'object') {
                   if (!item.category && defaultCat) item.category = defaultCat;
@@ -1245,6 +3097,7 @@
 
           if (combinedItems.length > 0) {
             channels.length = 0;
+            cachedNormalizedChannels = [];
             combinedItems.forEach(item => channels.push(item));
             renderChannels();
           }
@@ -1261,33 +3114,9 @@
   <!-- ระบบรองรับรีโมทและหน้าจอ Android TV -->
   <style>
     button:focus, input:focus, a:focus, .channel-item:focus, .mw-card:focus, .tab-btn:focus, .ep-btn:focus {
-      outline: 3px solid #38bdf8 !important; outline-offset: 2px !important;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35) !important;
+      outline: 3px solid #f43f5e !important; outline-offset: 2px !important;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35) !important;
       transform: scale(1.03) !important; z-index: 10;
-    }
-    @media (orientation: landscape), (min-width: 860px) {
-      .main-container {
-        max-width: 1680px !important;
-        grid-template-columns: minmax(240px, 0.65fr) minmax(0, 1.35fr) !important;
-        padding: 12px 20px !important;
-        gap: 16px !important;
-        align-items: start !important;
-      }
-      .left-col {
-        position: sticky !important;
-        top: 68px !important;
-      }
-      .channels-body {
-        grid-template-columns: 180px minmax(0, 1fr) !important;
-      }
-      .category-tabs {
-        max-height: calc(100vh - 190px) !important;
-      }
-      .channel-list {
-        max-height: calc(100vh - 190px) !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 12px !important;
-      }
     }
   </style>
   <script>
@@ -1340,12 +3169,31 @@
         const active = document.activeElement;
         const isInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
 
+        const noticeModal = document.getElementById('notice-modal');
+        if (noticeModal && noticeModal.classList.contains('active')) {
+          if (isBack || (isEnter && active && active.id === 'btn-notice-ok')) {
+            e.preventDefault();
+            if (typeof closeNoticeModal === 'function') closeNoticeModal();
+          }
+          return;
+        }
+        const donateModal = document.getElementById('donate-modal');
+        if (donateModal && donateModal.classList.contains('active')) {
+          if (isBack) {
+            e.preventDefault();
+            if (typeof closeDonateModal === 'function') closeDonateModal();
+          }
+          return;
+        }
+
         const authScreen = document.getElementById('auth-lock-screen');
         if (authScreen && isVisible(authScreen)) {
           const licInp = document.getElementById('license-input');
           const verBtn = document.getElementById('verify-btn');
           const copyBtn = document.getElementById('copy-dev-btn');
-          if (isEnter && active && (active === verBtn || active === copyBtn)) {
+          const donateBtn = document.getElementById('header-donate-btn');
+          const tgLink = document.getElementById('telegram-contact-link');
+          if (isEnter && active && (active === verBtn || active === copyBtn || active === donateBtn || active === tgLink)) {
             e.preventDefault();
             active.click();
             return;
@@ -1353,22 +3201,17 @@
           if (isDown) {
             e.preventDefault();
             if (active === licInp) focusElementSmooth(verBtn);
-            else if (active === verBtn) focusElementSmooth(copyBtn || verBtn);
+            else if (active === verBtn) focusElementSmooth(copyBtn || donateBtn || tgLink || verBtn);
+            else if (active === copyBtn) focusElementSmooth(donateBtn || tgLink || copyBtn);
+            else if (active === donateBtn) focusElementSmooth(tgLink || donateBtn);
             else focusElementSmooth(licInp || verBtn);
           } else if (isUp) {
             e.preventDefault();
-            if (active === copyBtn) focusElementSmooth(verBtn);
+            if (active === tgLink) focusElementSmooth(donateBtn || copyBtn || verBtn);
+            else if (active === donateBtn) focusElementSmooth(copyBtn || verBtn);
+            else if (active === copyBtn) focusElementSmooth(verBtn);
             else if (active === verBtn) focusElementSmooth(licInp);
             else focusElementSmooth(licInp || verBtn);
-          }
-          return;
-        }
-
-        const donateModal = document.getElementById('donate-modal');
-        if (donateModal && donateModal.classList.contains('active')) {
-          if (isBack) {
-            e.preventDefault();
-            if (typeof closeDonateModal === 'function') closeDonateModal();
           }
           return;
         }
@@ -1418,19 +3261,67 @@
           return;
         }
 
+        const playerWrapperEl = document.querySelector('.player-wrapper');
+        const isFullscreenNow = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          (playerWrapperEl && playerWrapperEl.classList.contains('is-pseudo-fullscreen'))
+        );
+        if (isFullscreenNow && isBack) {
+          e.preventDefault();
+          const fsBtn = document.getElementById('custom-fullscreen-btn');
+          if (fsBtn) fsBtn.click();
+          const activeCh = document.querySelector('#channel-list .channel-item.active') || document.querySelector('#channel-list .channel-item');
+          if (activeCh) focusElementSmooth(activeCh);
+          return;
+        }
+
+        const heroCard = document.getElementById('hero-spotlight-card');
+        if (isBack && !isInput && heroCard && heroCard.classList.contains('landscape-floating-active')) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof window.__dismissLandscapeFloatingFromBack === 'function') {
+            window.__dismissLandscapeFloatingFromBack();
+          } else {
+            const dismissBtn = document.getElementById('dismiss-floating-dock-btn');
+            if (dismissBtn) dismissBtn.click();
+            const activeCh = document.querySelector('#channel-list .channel-item.active') || document.querySelector('#channel-list .channel-item');
+            if (activeCh) focusElementSmooth(activeCh);
+          }
+          return;
+        }
+
         if (isInput) {
           if (isDown && active.id === 'search-input') {
-            const activeTab = document.querySelector('#category-tabs .tab-btn.active') || document.querySelector('#category-tabs .tab-btn');
-            if (activeTab) {
+            const firstChannel = document.querySelector('#channel-list .channel-item.active') || document.querySelector('#channel-list .channel-item');
+            if (firstChannel) {
               e.preventDefault();
-              focusElementSmooth(activeTab);
+              focusElementSmooth(firstChannel);
+            }
+          } else if (isUp && active.id === 'search-input') {
+            const logoutBtnEl = document.getElementById('header-logout-btn');
+            const fsBtnEl = document.getElementById('custom-fullscreen-btn');
+            if (logoutBtnEl && isVisible(logoutBtnEl)) {
+              e.preventDefault();
+              focusElementSmooth(logoutBtnEl);
+            } else if (fsBtnEl && isVisible(fsBtnEl)) {
+              e.preventDefault();
+              focusElementSmooth(fsBtnEl);
             }
           }
           return;
         }
 
         if (isEnter && active) {
-          if (active.classList.contains('channel-item') || active.classList.contains('mw-card') || active.classList.contains('tab-btn') || active.classList.contains('ep-btn')) {
+          if (
+            active.tagName === 'BUTTON' ||
+            active.classList.contains('channel-item') ||
+            active.classList.contains('mw-card') ||
+            active.classList.contains('tab-btn') ||
+            active.classList.contains('ep-btn')
+          ) {
             e.preventDefault();
             active.click();
             return;
@@ -1441,6 +3332,57 @@
           const tabs = Array.from(document.querySelectorAll('#category-tabs .tab-btn')).filter(isVisible);
           const channels = Array.from(document.querySelectorAll('#channel-list .channel-item')).filter(isVisible);
           const episodes = Array.from(document.querySelectorAll('#episode-list .ep-btn')).filter(isVisible);
+          const fsBtn = document.getElementById('custom-fullscreen-btn');
+          const dismissBtn = document.getElementById('dismiss-floating-dock-btn');
+          const reopenBtn = document.getElementById('reopen-addon-btn');
+          const logoutBtn = document.getElementById('header-logout-btn');
+          const searchInp = document.getElementById('search-input');
+
+          if (active === logoutBtn) {
+            e.preventDefault();
+            const targetCh = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
+            if (isDown) {
+              if (fsBtn && isVisible(fsBtn)) focusElementSmooth(fsBtn);
+              else if (searchInp && isVisible(searchInp)) focusElementSmooth(searchInp);
+              else if (targetCh) focusElementSmooth(targetCh);
+            } else if (isLeft && tabs.length > 0) {
+              focusElementSmooth(tabs[0]);
+            }
+            return;
+          }
+
+          if (active === fsBtn || active === dismissBtn || active === reopenBtn) {
+            e.preventDefault();
+            const targetCh = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
+            if (active === fsBtn) {
+              if (isUp && dismissBtn && isVisible(dismissBtn)) {
+                focusElementSmooth(dismissBtn);
+              } else if (isUp && logoutBtn && isVisible(logoutBtn)) {
+                focusElementSmooth(logoutBtn);
+              } else if (isLeft && reopenBtn && isVisible(reopenBtn)) {
+                focusElementSmooth(reopenBtn);
+              } else if (targetCh) {
+                focusElementSmooth(targetCh);
+              }
+            } else if (active === dismissBtn) {
+              if (isUp && logoutBtn && isVisible(logoutBtn)) {
+                focusElementSmooth(logoutBtn);
+              } else if ((isDown || isLeft || isRight) && fsBtn && isVisible(fsBtn)) {
+                focusElementSmooth(fsBtn);
+              } else if (targetCh) {
+                focusElementSmooth(targetCh);
+              }
+            } else if (active === reopenBtn) {
+              if (isUp && logoutBtn && isVisible(logoutBtn)) {
+                focusElementSmooth(logoutBtn);
+              } else if (isRight && fsBtn && isVisible(fsBtn)) {
+                focusElementSmooth(fsBtn);
+              } else if (targetCh) {
+                focusElementSmooth(targetCh);
+              }
+            }
+            return;
+          }
 
           if (!active || active === document.body || active === document.documentElement) {
             const firstTarget = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
@@ -1462,9 +3404,16 @@
               e.preventDefault();
               if (tabIdx - 1 >= 0) {
                 focusElementSmooth(tabs[tabIdx - 1]);
-              } else {
-                focusElementSmooth(document.getElementById('search-input') || document.getElementById('header-donate-btn'));
+              } else if (heroCard && heroCard.classList.contains('landscape-floating-active') && fsBtn && isVisible(fsBtn)) {
+                focusElementSmooth(fsBtn);
+              } else if (logoutBtn && isVisible(logoutBtn)) {
+                focusElementSmooth(logoutBtn);
               }
+              return;
+            }
+            if (isLeft && heroCard && heroCard.classList.contains('landscape-floating-active') && fsBtn && isVisible(fsBtn)) {
+              e.preventDefault();
+              focusElementSmooth(fsBtn);
               return;
             }
             if (isRight && channels.length > 0) {
@@ -1473,20 +3422,21 @@
               focusElementSmooth(targetCh);
               return;
             }
-            if (isLeft && episodes.length > 0) {
-              e.preventDefault();
-              focusElementSmooth(episodes[0]);
-              return;
-            }
           }
 
           const chIdx = channels.indexOf(active);
           if (chIdx !== -1) {
             const cols = estimateGridColumns(channels);
             if (isRight) {
-              if (chIdx + 1 < channels.length) {
+              if ((chIdx + 1) % cols === 0 && heroCard && heroCard.classList.contains('landscape-floating-active') && fsBtn && isVisible(fsBtn)) {
+                e.preventDefault();
+                focusElementSmooth(fsBtn);
+              } else if (chIdx + 1 < channels.length) {
                 e.preventDefault();
                 focusElementSmooth(channels[chIdx + 1]);
+              } else if (fsBtn && isVisible(fsBtn)) {
+                e.preventDefault();
+                focusElementSmooth(fsBtn);
               }
               return;
             }
@@ -1508,6 +3458,9 @@
               } else if (chIdx < channels.length - 1) {
                 e.preventDefault();
                 focusElementSmooth(channels[channels.length - 1]);
+              } else if (fsBtn && isVisible(fsBtn)) {
+                e.preventDefault();
+                focusElementSmooth(fsBtn);
               }
               return;
             }
@@ -1517,7 +3470,7 @@
                 focusElementSmooth(channels[chIdx - cols]);
               } else {
                 e.preventDefault();
-                focusElementSmooth(document.getElementById('search-input') || document.querySelector('#category-tabs .tab-btn.active') || tabs[0]);
+                focusElementSmooth(fsBtn || document.getElementById('search-input') || tabs[0]);
               }
               return;
             }
@@ -1545,23 +3498,24 @@
       }, true);
     })();
   </script>
+
   <!-- ==================== ส่วนเสริมปุ่มกดขยายหน้าจอ (Fullscreen Button Add-on) ==================== -->
   <style>
     .btn-fullscreen-prominent {
-      background: linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #10b981 100%);
+      background: linear-gradient(135deg, #e11d48 0%, #9333ea 50%, #2563eb 100%);
       background-size: 200% 200%;
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.35);
       padding: 10px 18px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 15px rgba(244, 63, 94, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       white-space: nowrap;
       letter-spacing: 0.02em;
@@ -1574,15 +3528,15 @@
     }
     .btn-fullscreen-prominent:hover {
       transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 6px 22px rgba(6, 182, 212, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      box-shadow: 0 6px 22px rgba(244, 63, 94, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5);
       border-color: #ffffff;
     }
     .btn-fullscreen-prominent:active {
       transform: translateY(0) scale(0.98);
     }
     .btn-fullscreen-prominent svg {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       stroke-width: 2.5;
       flex-shrink: 0;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
@@ -1596,12 +3550,14 @@
       z-index: 99998 !important;
       background: #000 !important;
       aspect-ratio: unset !important;
+      border-radius: 0 !important;
     }
     .player-wrapper:fullscreen,
     .player-wrapper:-webkit-full-screen {
       width: 100vw !important;
       height: 100vh !important;
       background: #000 !important;
+      border-radius: 0 !important;
     }
   </style>
   <script>
@@ -1609,12 +3565,12 @@
       function initFullscreenButtonAddon() {
         const nowPlayingBar = document.querySelector('.now-playing-bar');
         const playerWrapper = document.querySelector('.player-wrapper');
+        const heroCard = document.getElementById('hero-spotlight-card');
         const videoEl = document.getElementById('tv-video');
         if (!nowPlayingBar || !playerWrapper || document.getElementById('custom-fullscreen-btn')) return;
 
         const expandSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 
-        // สร้างปุ่มกดขยายหน้าจอหลักเพียงปุ่มเดียวในแถบ Now Playing
         const fsBtn = document.createElement('button');
         fsBtn.type = 'button';
         fsBtn.id = 'custom-fullscreen-btn';
@@ -1622,6 +3578,16 @@
         fsBtn.setAttribute('aria-label', 'ขยายเต็มจอ');
         fsBtn.innerHTML = expandSvg + '<span>ขยายเต็มจอ</span>';
         nowPlayingBar.appendChild(fsBtn);
+
+        function enterPseudoFullscreen() {
+          playerWrapper.classList.add('is-pseudo-fullscreen');
+          if (heroCard) heroCard.classList.add('has-pseudo-fullscreen');
+        }
+
+        function exitPseudoFullscreen() {
+          playerWrapper.classList.remove('is-pseudo-fullscreen');
+          if (heroCard) heroCard.classList.remove('has-pseudo-fullscreen');
+        }
 
         function isCurrentlyFullscreen() {
           return Boolean(
@@ -1636,37 +3602,57 @@
         async function toggleFullscreenMode() {
           try {
             if (isCurrentlyFullscreen()) {
-              if (document.exitFullscreen) {
+              if (document.exitFullscreen && document.fullscreenElement) {
                 await document.exitFullscreen();
-              } else if (document.webkitExitFullscreen) {
+              } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
                 document.webkitExitFullscreen();
-              } else if (document.msExitFullscreen) {
+              } else if (document.msExitFullscreen && document.msFullscreenElement) {
                 document.msExitFullscreen();
               }
-              playerWrapper.classList.remove('is-pseudo-fullscreen');
+              exitPseudoFullscreen();
               if (screen.orientation && typeof screen.orientation.unlock === 'function') {
                 try { screen.orientation.unlock(); } catch (e) {}
               }
             } else {
-              if (videoEl && videoEl.requestFullscreen) {
-                await videoEl.requestFullscreen();
-              } else if (videoEl && videoEl.webkitEnterFullscreen) {
-                videoEl.webkitEnterFullscreen();
-              } else if (videoEl && videoEl.webkitRequestFullscreen) {
-                videoEl.webkitRequestFullscreen();
-              } else if (playerWrapper.requestFullscreen) {
+              let nativeTriggered = false;
+              if (playerWrapper.requestFullscreen) {
                 await playerWrapper.requestFullscreen();
+                nativeTriggered = true;
               } else if (playerWrapper.webkitRequestFullscreen) {
                 playerWrapper.webkitRequestFullscreen();
+                nativeTriggered = true;
+              } else if (videoEl && videoEl.requestFullscreen) {
+                await videoEl.requestFullscreen();
+                nativeTriggered = true;
+              } else if (videoEl && videoEl.webkitEnterFullscreen) {
+                videoEl.webkitEnterFullscreen();
+                nativeTriggered = true;
+              }
+              if (!nativeTriggered) {
+                enterPseudoFullscreen();
               } else {
-                playerWrapper.classList.add('is-pseudo-fullscreen');
+                setTimeout(() => {
+                  const hasNativeFs = Boolean(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                  );
+                  if (!hasNativeFs) {
+                    enterPseudoFullscreen();
+                  }
+                }, 150);
               }
               if (screen.orientation && typeof screen.orientation.lock === 'function') {
                 try { await screen.orientation.lock('landscape'); } catch (e) {}
               }
             }
           } catch (err) {
-            playerWrapper.classList.toggle('is-pseudo-fullscreen');
+            if (playerWrapper.classList.contains('is-pseudo-fullscreen')) {
+              exitPseudoFullscreen();
+            } else {
+              enterPseudoFullscreen();
+            }
           }
         }
 
