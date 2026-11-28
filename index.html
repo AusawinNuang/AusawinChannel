@@ -2016,11 +2016,29 @@
       return '';
     }
 
+    // ตรวจจับลิงก์สตรีมสดประเภท HTTP MPEG-TS ที่ไม่มีนามสกุลไฟล์ (เช่น http://46.149.222.219:18002/polsatsportpremium2)
+    function isLikelyExtensionlessMpegTsUrl(urlStr) {
+      const clean = cleanMediaStreamUrl(urlStr).toLowerCase();
+      if (!clean || !/^https?:\/\//i.test(clean)) return false;
+      if (/\.(m3u8|mp4|mkv|webm|mov|avi|flv|mpd|ogg|m4v|w3u|m3u|json|txt)($|\?|#)/i.test(clean)) return false;
+      if (clean.includes('.m3u8') || clean.includes('/hls/') || clean.includes('chunklist') || clean.includes('manifest')) return false;
+      try {
+        const u = new URL(clean);
+        const hasCustomPort = Boolean(u.port && u.port !== '80' && u.port !== '443');
+        const isRawIpHost = /^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname);
+        const pathNoExt = u.pathname && u.pathname !== '/' && !/\.[a-z0-9]{2,5}$/i.test(u.pathname);
+        return (hasCustomPort || isRawIpHost) && pathNoExt;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function isDirectMediaStreamUrl(urlStr) {
       const clean = cleanMediaStreamUrl(urlStr).toLowerCase();
       if (!clean) return false;
       if (/\.(m3u8|mp4|ts|mkv|webm|mov|avi|flv|mpd|ogg|m4v)($|\?|#)/i.test(clean)) return true;
       if (clean.includes('master.txt') || clean.includes('/hls/') || clean.includes('chunklist') || clean.includes('index.m3u8') || clean.includes('.m3u8')) return true;
+      if (isLikelyExtensionlessMpegTsUrl(clean)) return true;
       return false;
     }
 
@@ -2842,6 +2860,12 @@
         if (!cleanUrl) return;
         activePlayingStreamUrl = rawUrl;
 
+        // หากเปิดหน้าเว็บบน HTTPS แต่ลิงก์สตรีมเป็น HTTP แบบ Raw IP/Port เบราว์เซอร์จะบล็อก Mixed Content ทันที ให้สลับเปิดใน Wiseplay
+        if (window.location.protocol === 'https:' && /^http:\/\//i.test(cleanUrl) && isLikelyExtensionlessMpegTsUrl(cleanUrl)) {
+          triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
+          return;
+        }
+
         if (isWiseplayRequiredItem(metaObj || rawUrl)) {
           triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           return;
@@ -2858,7 +2882,7 @@
 
         const lowerUrl = cleanUrl.toLowerCase();
         const isExplicitDirectVideo = /\.(mp4|mkv|webm|mov|m4v|ogg|avi|flv)($|\?|#)/i.test(lowerUrl);
-        const isExplicitMpegTs = /\.ts($|\?|#)/i.test(lowerUrl) && !lowerUrl.includes('.m3u8');
+        const isMpegTsStream = (/\.ts($|\?|#)/i.test(lowerUrl) && !lowerUrl.includes('.m3u8')) || isLikelyExtensionlessMpegTsUrl(cleanUrl);
 
         if (isExplicitDirectVideo) {
           tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
@@ -2867,12 +2891,14 @@
           return;
         }
 
-        if (isExplicitMpegTs && window.mpegts && window.mpegts.isSupported()) {
+        if (isMpegTsStream && window.mpegts && window.mpegts.isSupported()) {
           try {
             mpegtsPlayer = window.mpegts.createPlayer({
-              type: 'mse',
+              type: 'mpegts',
               isLive: true,
-              url: cleanUrl
+              url: cleanUrl,
+              enableWorker: true,
+              enableStashBuffer: false
             });
             mpegtsPlayer.attachMediaElement(videoEl);
             mpegtsPlayer.load();
