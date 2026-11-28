@@ -2100,39 +2100,70 @@
       return fullUrl;
     }
 
-    function launchWiseplayApp(targetUrl, metaObj = null) {
+    // สร้างรายการ URL สำรองผ่าน Cloudflare Worker Proxy สำหรับสตรีม HTTP ที่ติด Mixed Content หรือ CORS
+    function getStreamProxyCandidates(cleanUrl) {
+      const list = [];
+      if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return list;
+      const isHttpsPage = window.location.protocol === 'https:';
+      const isHttpStream = /^http:\/\//i.test(cleanUrl);
+      const encoded = encodeURIComponent(cleanUrl);
+
+      // หากเปิดหน้าเว็บบน HTTP หรือไฟล์ในเครื่อง ให้ลองเชื่อมต่อตรงก่อน
+      if (!(isHttpsPage && isHttpStream)) {
+        list.push(cleanUrl);
+      }
+
+      // ลองผ่าน Cloudflare Worker Proxy (กรณีแอดมินเปิด route /proxy หรือ ?url= ไว้)
+      if (typeof WORKER_BASE_URL === 'string' && WORKER_BASE_URL) {
+        list.push(`${WORKER_BASE_URL}/proxy?url=${encoded}`);
+        list.push(`${WORKER_BASE_URL}/?url=${encoded}`);
+      }
+
+      // หากเป็นหน้า HTTPS แต่ต้องการลองเชื่อมต่อตรงเผื่อเบราว์เซอร์อนุญาต Mixed Content
+      if (isHttpsPage && isHttpStream) {
+        list.push(cleanUrl);
+      }
+
+      return Array.from(new Set(list));
+    }
+
+    function launchExternalPlayerIntent(targetUrl, packageName = 'com.wiseplay', metaObj = null) {
       const raw = buildWiseplayUrlWithMeta(targetUrl, metaObj);
       if (!raw || raw === '#' || raw.startsWith('about:')) return false;
       const cleanUrl = raw.includes('|') ? raw.split('|')[0].trim() : raw;
       try {
-        if (window.Android && typeof window.Android.openWiseplay === 'function') {
-          window.Android.openWiseplay(raw);
-          return true;
-        }
-        if (window.Android && typeof window.Android.playInWiseplay === 'function') {
-          window.Android.playInWiseplay(raw);
-          return true;
+        if (packageName === 'com.wiseplay') {
+          if (window.Android && typeof window.Android.openWiseplay === 'function') {
+            window.Android.openWiseplay(raw);
+            return true;
+          }
+          if (window.Android && typeof window.Android.playInWiseplay === 'function') {
+            window.Android.playInWiseplay(raw);
+            return true;
+          }
         }
         let intentUrl = raw;
         if (!/^intent:\/\//i.test(raw)) {
           const withoutWiseplay = cleanUrl.replace(/^wiseplay:\/\//i, '').trim();
           const scheme = /^http:\/\//i.test(withoutWiseplay) ? 'http' : 'https';
           const cleanNoScheme = withoutWiseplay.replace(/^https?:\/\//i, '');
-          intentUrl = 'intent://' + cleanNoScheme + '#Intent;scheme=' + scheme + ';package=com.wiseplay;action=android.intent.action.VIEW;end';
+          // ระบุ type=video/* เพื่อให้ Android ส่งลิงก์ที่ไม่มีนามสกุลไฟล์ (เช่น :18002/polsatsportpremium2) เข้าแอปเล่นวิดีโอได้ถูกต้อง
+          const pkgPart = packageName ? `package=${packageName};` : '';
+          intentUrl = `intent://${cleanNoScheme}#Intent;scheme=${scheme};type=video/*;${pkgPart}action=android.intent.action.VIEW;end`;
         }
-        try {
-          window.location.href = intentUrl;
-        } catch (navErr) {
-          const a = document.createElement('a');
-          a.href = intentUrl;
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(() => a.remove(), 1000);
-        }
+        const a = document.createElement('a');
+        a.href = intentUrl;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1000);
         return true;
       } catch (e) {}
       return false;
+    }
+
+    function launchWiseplayApp(targetUrl, metaObj = null) {
+      return launchExternalPlayerIntent(targetUrl, 'com.wiseplay', metaObj);
     }
 
     (function () {
@@ -2345,7 +2376,10 @@
           try { videoEl.pause(); } catch (e) {}
         }
         showWiseplayFallbackNotice(rawUrl, metaObj);
-        launchWiseplayApp(rawUrl, metaObj);
+        // เปิดแอป Wiseplay อัตโนมัติเฉพาะบนอุปกรณ์ Android
+        if (/Android/i.test(navigator.userAgent || '')) {
+          launchWiseplayApp(rawUrl, metaObj);
+        }
       }
 
       function setActiveChannelHighlight(channelId) {
@@ -2737,14 +2771,34 @@
         if (!errorMsgEl) return;
         errorMsgEl.innerHTML = '';
         const span = document.createElement('span');
-        span.textContent = '📲 สลับไปเปิดในแอป Wiseplay อัตโนมัติแล้ว ';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.style.cssText = 'background:#f43f5e;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;margin-left:6px;';
-        btn.textContent = '📲 เปิดใน Wiseplay อีกครั้ง';
-        btn.onclick = () => launchWiseplayApp(rawStreamUrl, metaObj);
+        span.textContent = '⚠️ สตรีมนี้ถูกบล็อก CORS/HTTP บนเบราว์เซอร์ กรุณาเลือกเปิดผ่านแอปภายนอก: ';
         errorMsgEl.appendChild(span);
-        errorMsgEl.appendChild(btn);
+
+        const btnWrap = document.createElement('div');
+        btnWrap.style.cssText = 'display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:6px;';
+
+        const btnWise = document.createElement('button');
+        btnWise.type = 'button';
+        btnWise.style.cssText = 'background:#f43f5e;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
+        btnWise.textContent = '📲 เปิดใน Wiseplay';
+        btnWise.onclick = () => launchExternalPlayerIntent(rawStreamUrl, 'com.wiseplay', metaObj);
+
+        const btnVlc = document.createElement('button');
+        btnVlc.type = 'button';
+        btnVlc.style.cssText = 'background:#f97316;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
+        btnVlc.textContent = '🟠 เปิดใน VLC';
+        btnVlc.onclick = () => launchExternalPlayerIntent(rawStreamUrl, 'org.videolan.vlc', metaObj);
+
+        const btnAny = document.createElement('button');
+        btnAny.type = 'button';
+        btnAny.style.cssText = 'background:#0ea5e9;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
+        btnAny.textContent = '🎬 เลือกแอปเล่นวิดีโอ';
+        btnAny.onclick = () => launchExternalPlayerIntent(rawStreamUrl, '', metaObj);
+
+        btnWrap.appendChild(btnWise);
+        btnWrap.appendChild(btnVlc);
+        btnWrap.appendChild(btnAny);
+        errorMsgEl.appendChild(btnWrap);
         errorMsgEl.classList.add('visible');
       }
 
@@ -2838,6 +2892,56 @@
         }
       }
 
+      // ลองเล่นสตรีม MPEG-TS ตามลำดับ URL (ตรง -> ผ่าน Cloudflare Proxy -> Native -> แอปภายนอก)
+      function tryMpegTsCandidates(candidates, index, cleanUrl, rawUrl, currentSession, metaObj = null) {
+        if (currentSession !== playbackSessionId) return;
+        if (!window.mpegts || !window.mpegts.isSupported() || index >= candidates.length) {
+          tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
+            tryHlsPlayback(cleanUrl, rawUrl, currentSession, false, metaObj);
+          }, metaObj);
+          return;
+        }
+        const candidateUrl = candidates[index];
+        destroyActivePlayers();
+        try {
+          mpegtsPlayer = window.mpegts.createPlayer(
+            {
+              type: 'mpegts',
+              isLive: true,
+              url: candidateUrl,
+              cors: true
+            },
+            {
+              enableWorker: false,
+              enableStashBuffer: false,
+              stashInitialSize: 128 * 1024,
+              liveBufferLatencyChasing: true,
+              autoCleanupSourceBuffer: true
+            }
+          );
+          mpegtsPlayer.attachMediaElement(videoEl);
+          mpegtsPlayer.load();
+          videoEl.onplaying = () => {
+            if (currentSession === playbackSessionId) {
+              clearPlaybackWatchdog();
+              if (errorMsgEl) errorMsgEl.classList.remove('visible');
+            }
+          };
+          const playPromise = mpegtsPlayer.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.catch(() => {});
+          }
+          mpegtsPlayer.on(window.mpegts.Events.ERROR, () => {
+            if (currentSession !== playbackSessionId) return;
+            destroyActivePlayers();
+            tryMpegTsCandidates(candidates, index + 1, cleanUrl, rawUrl, currentSession, metaObj);
+          });
+        } catch (e) {
+          destroyActivePlayers();
+          tryMpegTsCandidates(candidates, index + 1, cleanUrl, rawUrl, currentSession, metaObj);
+        }
+      }
+
       function loadStreamUrl(streamUrl, metaObj = null) {
         playbackSessionId++;
         const currentSession = playbackSessionId;
@@ -2860,12 +2964,6 @@
         if (!cleanUrl) return;
         activePlayingStreamUrl = rawUrl;
 
-        // หากเปิดหน้าเว็บบน HTTPS แต่ลิงก์สตรีมเป็น HTTP แบบ Raw IP/Port เบราว์เซอร์จะบล็อก Mixed Content ทันที ให้สลับเปิดใน Wiseplay
-        if (window.location.protocol === 'https:' && /^http:\/\//i.test(cleanUrl) && isLikelyExtensionlessMpegTsUrl(cleanUrl)) {
-          triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
-          return;
-        }
-
         if (isWiseplayRequiredItem(metaObj || rawUrl)) {
           triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           return;
@@ -2878,7 +2976,7 @@
           if (isStuck) {
             triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           }
-        }, 8500);
+        }, 9500);
 
         const lowerUrl = cleanUrl.toLowerCase();
         const isExplicitDirectVideo = /\.(mp4|mkv|webm|mov|m4v|ogg|avi|flv)($|\?|#)/i.test(lowerUrl);
@@ -2891,29 +2989,10 @@
           return;
         }
 
-        if (isMpegTsStream && window.mpegts && window.mpegts.isSupported()) {
-          try {
-            mpegtsPlayer = window.mpegts.createPlayer({
-              type: 'mpegts',
-              isLive: true,
-              url: cleanUrl,
-              enableWorker: true,
-              enableStashBuffer: false
-            });
-            mpegtsPlayer.attachMediaElement(videoEl);
-            mpegtsPlayer.load();
-            mpegtsPlayer.play().then(() => {
-              if (currentSession === playbackSessionId) clearPlaybackWatchdog();
-            }).catch(() => {});
-            mpegtsPlayer.on(window.mpegts.Events.ERROR, () => {
-              if (currentSession !== playbackSessionId) return;
-              destroyActivePlayers();
-              tryHlsPlayback(cleanUrl, rawUrl, currentSession, true, metaObj);
-            });
-            return;
-          } catch (e) {
-            destroyActivePlayers();
-          }
+        if (isMpegTsStream) {
+          const candidates = getStreamProxyCandidates(cleanUrl);
+          tryMpegTsCandidates(candidates, 0, cleanUrl, rawUrl, currentSession, metaObj);
+          return;
         }
 
         tryHlsPlayback(cleanUrl, rawUrl, currentSession, true, metaObj);
