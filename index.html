@@ -4,11 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
   <title>ดูด้วยกัน</title>
-  <!-- โหลดฟอนต์ JetBrains Mono เพื่อให้เลข 0 มีขีดฆ่าตรงกลาง แยกจากตัว O ได้ชัดเจน -->
+  <!-- โหลดฟอนต์ JetBrains Mono แบบไม่บล็อกการเรนเดอร์หน้าจอ (Non-blocking) ป้องกันแอปค้างตอนเปิดเครื่อง -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- โหลด hls.js พร้อมระบบสำรองอัตโนมัติ (Fallback CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js';document.head.appendChild(s);"></script>
   <!-- โหลด mpegts.js สำหรับเล่นสตรีมสดประเภท HTTP MPEG-TS -->
@@ -275,10 +276,30 @@
       border-radius: 9px;
       color: #38bdf8;
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       border: 1px solid rgba(56, 189, 248, 0.35);
       letter-spacing: 0.1em;
       text-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* สัญลักษณ์ขีดฆ่าตรงกลางเลข 0 แบบ CSS ในตัว เพื่อให้แยกเลข 0 กับตัว O ได้ชัดเจน 100% แม้ไม่มีเน็ตโหลดฟอนต์ */
+    .zero-slashed {
+      position: relative;
+      display: inline-block;
+      color: #fde047;
+    }
+    .zero-slashed::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 48%;
+      height: 1.8px;
+      background-color: currentColor;
+      transform: rotate(-38deg);
+      pointer-events: none;
     }
 
     .auth-copy-btn {
@@ -1302,7 +1323,7 @@
 
       <div class="auth-support-panel">
         <div class="auth-device-row">
-          <div>รหัสประจำเครื่องของคุณ (เลข 0 จะมีขีดกลาง แยกจากตัว O):</div>
+          <div>รหัสประจำเครื่องของคุณ (เลข <span class="zero-slashed" style="font-family:var(--font-mono);font-weight:800;">0</span> มีขีดกลางสีเหลือง แยกจากตัว O):</div>
           <div class="auth-device-box">
             <code id="display-device-id" class="auth-device-code">กำลังโหลด...</code>
             <button type="button" onclick="copyDeviceId()" id="copy-dev-btn" class="auth-copy-btn">คัดลอก</button>
@@ -1434,6 +1455,11 @@
       return String(raw || "").trim().toUpperCase().replace(/^DEV-/i, "").replace(/[^A-Z0-9]/g, "");
     }
 
+    // แปลงตัว O กับเลข 0 ให้เป็นมาตรฐานเดียวกันเผื่อผู้ใช้หรือแอดมินพิมพ์สลับกัน
+    function fuzzyZeroO(raw) {
+      return compactDeviceCode(raw).replace(/O/g, "0");
+    }
+
     function getDeviceId() {
       const existingSavedId = (readPersistentValue("app_device_id") || "").trim();
       const hardwareId = generateStableDeviceFingerprint();
@@ -1444,6 +1470,13 @@
       }
       savePersistentValue("app_device_id", hardwareId);
       return hardwareId;
+    }
+
+    // แสดงรหัสเครื่องโดยเน้นเลข 0 ให้มีขีดฆ่าสีเหลืองชัดเจน (แต่เวลาคัดลอกจะได้ข้อความปกติ)
+    function renderFormattedDeviceId(el, codeStr) {
+      if (!el) return;
+      const safe = String(codeStr || "").replace(/[^A-Z0-9-]/gi, "");
+      el.innerHTML = safe.replace(/0/g, '<span class="zero-slashed">0</span>');
     }
 
     function getAllCandidateDeviceIds() {
@@ -1458,6 +1491,11 @@
         if (compact) {
           candidates.add(compact);
           candidates.add("DEV-" + compact);
+        }
+        const fz = fuzzyZeroO(clean);
+        if (fz) {
+          candidates.add(fz);
+          candidates.add("DEV-" + fz);
         }
       };
       addCandidate(getDeviceId());
@@ -1492,6 +1530,11 @@
               list.push(compact);
               list.push("DEV-" + compact);
             }
+            const fz = fuzzyZeroO(d);
+            if (fz) {
+              list.push(fz);
+              list.push("DEV-" + fz);
+            }
           });
       };
       if (Array.isArray(rawDeviceField)) {
@@ -1522,9 +1565,22 @@
       return Array.from(new Set(combined));
     }
 
+    // รองรับการคัดลอกทั้งบน HTTPS และในแอป APK (file:// WebView)
     function copyDeviceId() {
       const id = getDeviceId();
-      if (navigator.clipboard && window.isSecureContext) {
+      let copied = false;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = id;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, id.length);
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         navigator.clipboard.writeText(id).catch(() => {});
       }
       const msg = document.getElementById("auth-msg");
@@ -1610,10 +1666,13 @@
             const cleanItem = item.trim().toUpperCase();
             if (!cleanItem) continue;
             const compactItem = compactDeviceCode(cleanItem);
+            const fuzzyItem = fuzzyZeroO(cleanItem);
             if (
               (inputKey && cleanItem.toLowerCase() === inputKey.toLowerCase()) ||
+              (inputKey && fuzzyZeroO(inputKey) === fuzzyItem) ||
               candidateDeviceIds.includes(cleanItem) ||
-              (compactItem && candidateDeviceIds.includes(compactItem))
+              (compactItem && candidateDeviceIds.includes(compactItem)) ||
+              (fuzzyItem && candidateDeviceIds.includes(fuzzyItem))
             ) {
               isAllowed = true;
               matchedKeyToSave = inputKey || cleanItem;
@@ -1627,8 +1686,8 @@
             const hasWildcardDevice = allowedDevices.some(d => d === "*" || d === "ALL" || d === "ANY" || d === "DEV-*" || d === "DEV-ALL");
             const isExplicitDeviceMatched = allowedDevices.length > 0 && (hasWildcardDevice || allowedDevices.some(dev => candidateDeviceIds.includes(dev)));
             const isDeviceMatched = allowedDevices.length === 0 || isExplicitDeviceMatched;
-            const keyMatched = Boolean(itemKey && inputKey && (itemKey.toLowerCase() === inputKey.toLowerCase()));
-            const inputIsOwnDevice = Boolean(inputKey && (candidateDeviceIds.includes(inputKey.toUpperCase()) || candidateDeviceIds.includes(compactDeviceCode(inputKey))));
+            const keyMatched = Boolean(itemKey && inputKey && (itemKey.toLowerCase() === inputKey.toLowerCase() || fuzzyZeroO(itemKey) === fuzzyZeroO(inputKey)));
+            const inputIsOwnDevice = Boolean(inputKey && (candidateDeviceIds.includes(inputKey.toUpperCase()) || candidateDeviceIds.includes(compactDeviceCode(inputKey)) || candidateDeviceIds.includes(fuzzyZeroO(inputKey))));
             const deviceDirectMatched = isExplicitDeviceMatched && (!itemKey || !inputKey || inputIsOwnDevice);
 
             if (keyMatched || deviceDirectMatched) {
@@ -1683,7 +1742,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const devIdEl = document.getElementById("display-device-id");
-      if (devIdEl) devIdEl.innerText = getDeviceId();
+      if (devIdEl) renderFormattedDeviceId(devIdEl, getDeviceId());
       const savedKey = readPersistentValue("saved_license_key");
       if (savedKey) {
         const inp = document.getElementById("license-input");
@@ -2120,7 +2179,7 @@
       return fullUrl;
     }
 
-    // สร้างรายการ URL สำรองผ่าน Cloudflare Worker Proxy สำหรับสตรีม HTTP ที่ติด Mixed Content หรือ CORS
+    // สร้างรายการ URL สำรองสำหรับเล่น MPEG-TS โดยไม่ทำให้หน้าเว็บค้าง
     function getStreamProxyCandidates(cleanUrl) {
       const list = [];
       if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return list;
@@ -2128,18 +2187,16 @@
       const isHttpStream = /^http:\/\//i.test(cleanUrl);
       const encoded = encodeURIComponent(cleanUrl);
 
-      // หากเปิดหน้าเว็บบน HTTP หรือไฟล์ในเครื่อง ให้ลองเชื่อมต่อตรงก่อน
+      // ใน APK (file://) หรือ HTTP ให้ลองเชื่อมต่อสตรีมตรงเป็นอันดับแรก
       if (!(isHttpsPage && isHttpStream)) {
         list.push(cleanUrl);
       }
 
-      // ลองผ่าน Cloudflare Worker Proxy (กรณีแอดมินเปิด route /proxy หรือ ?url= ไว้)
+      // สำรองด้วย Cloudflare Worker Proxy (/proxy?url=...)
       if (typeof WORKER_BASE_URL === 'string' && WORKER_BASE_URL) {
         list.push(`${WORKER_BASE_URL}/proxy?url=${encoded}`);
-        list.push(`${WORKER_BASE_URL}/?url=${encoded}`);
       }
 
-      // หากเป็นหน้า HTTPS แต่ต้องการลองเชื่อมต่อตรงเผื่อเบราว์เซอร์อนุญาต Mixed Content
       if (isHttpsPage && isHttpStream) {
         list.push(cleanUrl);
       }
@@ -2167,16 +2224,19 @@
           const withoutWiseplay = cleanUrl.replace(/^wiseplay:\/\//i, '').trim();
           const scheme = /^http:\/\//i.test(withoutWiseplay) ? 'http' : 'https';
           const cleanNoScheme = withoutWiseplay.replace(/^https?:\/\//i, '');
-          // ระบุ type=video/* เพื่อให้ Android ส่งลิงก์ที่ไม่มีนามสกุลไฟล์ (เช่น :18002/polsatsportpremium2) เข้าแอปเล่นวิดีโอได้ถูกต้อง
+          // ระบุ type=video/* เพื่อให้ Android APK WebView ส่งลิงก์ที่ไม่มีนามสกุลไฟล์เข้าแอปเล่นวิดีโอได้ถูกต้อง
           const pkgPart = packageName ? `package=${packageName};` : '';
           intentUrl = `intent://${cleanNoScheme}#Intent;scheme=${scheme};type=video/*;${pkgPart}action=android.intent.action.VIEW;end`;
         }
+        // ใช้แท็ก <a> แทนการเปลี่ยน window.location.href โดยตรง เพื่อป้องกัน WebView ค้างหรือขึ้นหน้า ERR_UNKNOWN_URL_SCHEME
         const a = document.createElement('a');
         a.href = intentUrl;
         a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
-        setTimeout(() => a.remove(), 1000);
+        setTimeout(() => {
+          try { a.remove(); } catch (e) {}
+        }, 800);
         return true;
       } catch (e) {}
       return false;
@@ -2369,20 +2429,22 @@
       function destroyActivePlayers() {
         clearPlaybackWatchdog();
         if (hlsInstance) {
-          try {
-            hlsInstance.stopLoad();
-            hlsInstance.detachMedia();
-            hlsInstance.destroy();
-          } catch (e) {}
+          const oldHls = hlsInstance;
           hlsInstance = null;
+          try {
+            oldHls.stopLoad();
+            oldHls.detachMedia();
+            oldHls.destroy();
+          } catch (e) {}
         }
         if (mpegtsPlayer) {
-          try {
-            mpegtsPlayer.unload();
-            mpegtsPlayer.detachMediaElement();
-            mpegtsPlayer.destroy();
-          } catch (e) {}
+          const oldMpegts = mpegtsPlayer;
           mpegtsPlayer = null;
+          try {
+            oldMpegts.unload();
+            oldMpegts.detachMediaElement();
+            oldMpegts.destroy();
+          } catch (e) {}
         }
       }
 
@@ -2397,7 +2459,7 @@
         }
         showWiseplayFallbackNotice(rawUrl, metaObj);
         // เปิดแอป Wiseplay อัตโนมัติเฉพาะบนอุปกรณ์ Android
-        if (/Android/i.test(navigator.userAgent || '')) {
+        if (/Android/i.test(navigator.userAgent || '') || Boolean(window.Android)) {
           launchWiseplayApp(rawUrl, metaObj);
         }
       }
@@ -2791,7 +2853,7 @@
         if (!errorMsgEl) return;
         errorMsgEl.innerHTML = '';
         const span = document.createElement('span');
-        span.textContent = '⚠️ สตรีมนี้ถูกบล็อก CORS/HTTP บนเบราว์เซอร์ กรุณาเลือกเปิดผ่านแอปภายนอก: ';
+        span.textContent = '⚠️ สตรีมนี้ต้องใช้ตัวเล่นภายนอก กรุณาเลือกเปิดผ่านแอป: ';
         errorMsgEl.appendChild(span);
 
         const btnWrap = document.createElement('div');
@@ -2827,21 +2889,24 @@
 
       function tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, onFailCallback, metaObj = null) {
         if (currentSession !== playbackSessionId) return;
-        videoEl.onplaying = () => {
-          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
-        };
-        videoEl.onloadeddata = () => {
-          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
-        };
-        videoEl.onerror = () => {
+        let hasFailed = false;
+        const handleFail = () => {
+          if (hasFailed || currentSession !== playbackSessionId) return;
+          hasFailed = true;
           videoEl.onerror = null;
-          if (currentSession !== playbackSessionId) return;
           if (typeof onFailCallback === 'function') {
             onFailCallback();
           } else {
             triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           }
         };
+        videoEl.onplaying = () => {
+          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
+        };
+        videoEl.onloadeddata = () => {
+          if (currentSession === playbackSessionId) clearPlaybackWatchdog();
+        };
+        videoEl.onerror = handleFail;
         videoEl.src = cleanUrl;
         videoEl.load();
         const playPromise = videoEl.play();
@@ -2850,11 +2915,7 @@
             if (currentSession !== playbackSessionId) return;
             const errName = (err && err.name) ? String(err.name) : '';
             if (errName === 'NotSupportedError') {
-              if (typeof onFailCallback === 'function') {
-                onFailCallback();
-              } else {
-                triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
-              }
+              handleFail();
             }
           });
         }
@@ -2865,15 +2926,16 @@
         if (window.Hls && window.Hls.isSupported()) {
           let mediaRecoveryAttempts = 0;
           let networkRetryAttempts = 0;
+          let hlsHandledFatal = false;
           hlsInstance = new window.Hls({
             enableWorker: true,
             backBufferLength: 30,
             maxBufferLength: 30,
             maxMaxBufferLength: 60,
-            manifestLoadingTimeOut: 9000,
+            manifestLoadingTimeOut: 8000,
             manifestLoadingMaxRetry: 1,
-            levelLoadingTimeOut: 9000,
-            fragLoadingTimeOut: 12000
+            levelLoadingTimeOut: 8000,
+            fragLoadingTimeOut: 10000
           });
           hlsInstance.loadSource(cleanUrl);
           hlsInstance.attachMedia(videoEl);
@@ -2884,7 +2946,7 @@
             videoEl.play().catch(() => {});
           });
           hlsInstance.on(window.Hls.Events.ERROR, (ev, data) => {
-            if (currentSession !== playbackSessionId || !data || !data.fatal) return;
+            if (hlsHandledFatal || currentSession !== playbackSessionId || !data || !data.fatal) return;
             if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveryAttempts < 1) {
               mediaRecoveryAttempts++;
               try {
@@ -2899,6 +2961,7 @@
                 return;
               } catch (e) {}
             }
+            hlsHandledFatal = true;
             destroyActivePlayers();
             if (allowNativeFallback) {
               tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
@@ -2915,16 +2978,28 @@
         }
       }
 
-      // ลองเล่นสตรีม MPEG-TS ตามลำดับ URL (ตรง -> ผ่าน Cloudflare Proxy -> Native -> แอปภายนอก)
+      // ลองเล่นสตรีม MPEG-TS ตามลำดับ URL พร้อมตัวป้องกันลูป Error ซ้ำที่อาจทำให้หน้าเว็บค้าง
       function tryMpegTsCandidates(candidates, index, cleanUrl, rawUrl, currentSession, metaObj = null) {
         if (currentSession !== playbackSessionId) return;
         if (!window.mpegts || !window.mpegts.isSupported() || index >= candidates.length) {
           tryNativeVideoPlayback(cleanUrl, rawUrl, currentSession, () => {
-            tryHlsPlayback(cleanUrl, rawUrl, currentSession, false, metaObj);
+            triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           }, metaObj);
           return;
         }
         const candidateUrl = candidates[index];
+        let candidateFailed = false;
+        const advanceNext = () => {
+          if (candidateFailed || currentSession !== playbackSessionId) return;
+          candidateFailed = true;
+          destroyActivePlayers();
+          setTimeout(() => {
+            if (currentSession === playbackSessionId) {
+              tryMpegTsCandidates(candidates, index + 1, cleanUrl, rawUrl, currentSession, metaObj);
+            }
+          }, 50);
+        };
+
         destroyActivePlayers();
         try {
           mpegtsPlayer = window.mpegts.createPlayer(
@@ -2956,13 +3031,10 @@
             playPromise.catch(() => {});
           }
           mpegtsPlayer.on(window.mpegts.Events.ERROR, () => {
-            if (currentSession !== playbackSessionId) return;
-            destroyActivePlayers();
-            tryMpegTsCandidates(candidates, index + 1, cleanUrl, rawUrl, currentSession, metaObj);
+            advanceNext();
           });
         } catch (e) {
-          destroyActivePlayers();
-          tryMpegTsCandidates(candidates, index + 1, cleanUrl, rawUrl, currentSession, metaObj);
+          advanceNext();
         }
       }
 
@@ -3000,7 +3072,7 @@
           if (isStuck) {
             triggerAutoWiseplayFallback(rawUrl, currentSession, metaObj);
           }
-        }, 9500);
+        }, 8500);
 
         const lowerUrl = cleanUrl.toLowerCase();
         const isExplicitDirectVideo = /\.(mp4|mkv|webm|mov|m4v|ogg|avi|flv)($|\?|#)/i.test(lowerUrl);
