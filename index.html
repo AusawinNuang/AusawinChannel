@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>ดูด้วยกัน</title>
+  <!-- โหลดฟอนต์ JetBrains Mono เพื่อให้เลข 0 มีขีดฆ่าตรงกลาง แยกจากตัว O ได้ชัดเจน -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- โหลด hls.js พร้อมระบบสำรองอัตโนมัติ (Fallback CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js';document.head.appendChild(s);"></script>
   <!-- โหลด mpegts.js สำหรับเล่นสตรีมสดประเภท HTTP MPEG-TS -->
@@ -32,6 +36,7 @@
       --space-4: 16px;
       --space-6: 24px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      --font-mono: "JetBrains Mono", "Consolas", "Monaco", "SFMono-Regular", "Roboto Mono", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -190,12 +195,23 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(9, 12, 18, 0.85);
       color: #f8fafc;
-      font-size: 1rem;
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "zero" 1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-align: center;
       outline: none;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
       transition: all 0.18s ease;
+    }
+
+    .auth-luxury-input::placeholder {
+      font-family: var(--font);
+      letter-spacing: normal;
+      font-weight: 500;
+      font-size: 0.92rem;
     }
 
     .auth-luxury-input:focus {
@@ -251,14 +267,18 @@
     }
 
     .auth-device-code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "zero" 1, "ss01" 1;
       background: #080b11;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: 9px;
       color: #38bdf8;
       font-weight: 700;
-      font-size: 0.82rem;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      letter-spacing: 0.03em;
+      font-size: 0.96rem;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
     }
 
     .auth-copy-btn {
@@ -1282,7 +1302,7 @@
 
       <div class="auth-support-panel">
         <div class="auth-device-row">
-          <div>รหัสประจำเครื่องของคุณ (สำหรับแจ้งแอดมิน):</div>
+          <div>รหัสประจำเครื่องของคุณ (เลข 0 จะมีขีดกลาง แยกจากตัว O):</div>
           <div class="auth-device-box">
             <code id="display-device-id" class="auth-device-code">กำลังโหลด...</code>
             <button type="button" onclick="copyDeviceId()" id="copy-dev-btn" class="auth-copy-btn">คัดลอก</button>
@@ -2779,18 +2799,21 @@
 
         const btnWise = document.createElement('button');
         btnWise.type = 'button';
+        btnWise.className = 'ext-player-fallback-btn';
         btnWise.style.cssText = 'background:#f43f5e;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
         btnWise.textContent = '📲 เปิดใน Wiseplay';
         btnWise.onclick = () => launchExternalPlayerIntent(rawStreamUrl, 'com.wiseplay', metaObj);
 
         const btnVlc = document.createElement('button');
         btnVlc.type = 'button';
+        btnVlc.className = 'ext-player-fallback-btn';
         btnVlc.style.cssText = 'background:#f97316;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
         btnVlc.textContent = '🟠 เปิดใน VLC';
         btnVlc.onclick = () => launchExternalPlayerIntent(rawStreamUrl, 'org.videolan.vlc', metaObj);
 
         const btnAny = document.createElement('button');
         btnAny.type = 'button';
+        btnAny.className = 'ext-player-fallback-btn';
         btnAny.style.cssText = 'background:#0ea5e9;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;';
         btnAny.textContent = '🎬 เลือกแอปเล่นวิดีโอ';
         btnAny.onclick = () => launchExternalPlayerIntent(rawStreamUrl, '', metaObj);
@@ -2916,7 +2939,8 @@
               enableStashBuffer: false,
               stashInitialSize: 128 * 1024,
               liveBufferLatencyChasing: true,
-              autoCleanupSourceBuffer: true
+              autoCleanupSourceBuffer: true,
+              referrerPolicy: 'no-referrer'
             }
           );
           mpegtsPlayer.attachMediaElement(videoEl);
@@ -3437,17 +3461,31 @@
           const tabs = Array.from(document.querySelectorAll('#category-tabs .tab-btn')).filter(isVisible);
           const channels = Array.from(document.querySelectorAll('#channel-list .channel-item')).filter(isVisible);
           const episodes = Array.from(document.querySelectorAll('#episode-list .ep-btn')).filter(isVisible);
+          const extFallbackBtns = Array.from(document.querySelectorAll('.ext-player-fallback-btn')).filter(isVisible);
           const fsBtn = document.getElementById('custom-fullscreen-btn');
           const dismissBtn = document.getElementById('dismiss-floating-dock-btn');
           const reopenBtn = document.getElementById('reopen-addon-btn');
           const logoutBtn = document.getElementById('header-logout-btn');
           const searchInp = document.getElementById('search-input');
 
+          const extIdx = extFallbackBtns.indexOf(active);
+          if (extIdx !== -1) {
+            e.preventDefault();
+            const targetCh = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
+            if (isRight && extIdx + 1 < extFallbackBtns.length) focusElementSmooth(extFallbackBtns[extIdx + 1]);
+            else if (isLeft && extIdx - 1 >= 0) focusElementSmooth(extFallbackBtns[extIdx - 1]);
+            else if (isDown && fsBtn && isVisible(fsBtn)) focusElementSmooth(fsBtn);
+            else if (isUp && logoutBtn && isVisible(logoutBtn)) focusElementSmooth(logoutBtn);
+            else if (targetCh) focusElementSmooth(targetCh);
+            return;
+          }
+
           if (active === logoutBtn) {
             e.preventDefault();
             const targetCh = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
             if (isDown) {
-              if (fsBtn && isVisible(fsBtn)) focusElementSmooth(fsBtn);
+              if (extFallbackBtns.length > 0) focusElementSmooth(extFallbackBtns[0]);
+              else if (fsBtn && isVisible(fsBtn)) focusElementSmooth(fsBtn);
               else if (searchInp && isVisible(searchInp)) focusElementSmooth(searchInp);
               else if (targetCh) focusElementSmooth(targetCh);
             } else if (isLeft && tabs.length > 0) {
@@ -3460,7 +3498,9 @@
             e.preventDefault();
             const targetCh = document.querySelector('#channel-list .channel-item.active') || channels[0] || tabs[0];
             if (active === fsBtn) {
-              if (isUp && dismissBtn && isVisible(dismissBtn)) {
+              if (isUp && extFallbackBtns.length > 0) {
+                focusElementSmooth(extFallbackBtns[0]);
+              } else if (isUp && dismissBtn && isVisible(dismissBtn)) {
                 focusElementSmooth(dismissBtn);
               } else if (isUp && logoutBtn && isVisible(logoutBtn)) {
                 focusElementSmooth(logoutBtn);
