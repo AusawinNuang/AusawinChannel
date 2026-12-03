@@ -125,6 +125,7 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      text-decoration: none;
       transition: all 0.18s ease;
       animation: updatePulseGlow 2.2s infinite;
     }
@@ -1393,6 +1394,7 @@
 
   <script>
     // ==================== ตั้งค่าเลขเวอร์ชันปัจจุบันของแอป APK ====================
+    // *** สำคัญ: เวลาแพ็กสร้างไฟล์ APK เวอร์ชันใหม่ ให้แก้เลขนี้ให้ตรงกับเวอร์ชันใหม่ด้วย เช่น "1.0.1" ***
     const CURRENT_APP_VERSION = "1.0.0";
     const APP_SECRET_KEY = "DooDuaiKan_Secret_2026_!@#";
     const WORKER_BASE_URL = "https://dooduaikan-api.kruttha.workers.dev/".replace(/\/+$/, "");
@@ -1888,9 +1890,9 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" id="header-update-btn" class="btn-update-app" onclick="triggerAppUpdate()">
+        <a href="#" id="header-update-btn" class="btn-update-app" target="_blank" rel="noopener noreferrer" onclick="return triggerAppUpdate(event)">
           <span>🚀 อัปเดตแอปเวอร์ชันใหม่</span>
-        </button>
+        </a>
         <button type="button" id="header-logout-btn" class="btn-logout" onclick="logoutLicense()">🔑 สลับรหัส / ล็อกเอาต์</button>
       </div>
     </div>
@@ -1957,7 +1959,7 @@
     .notice-modal-close-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
     .notice-modal-body { padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; max-height: 55vh; overflow-y: auto; }
     .notice-content-box { background: rgba(11, 15, 24, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; word-break: break-word; color: #f1f5f9; }
-    
+
     /* กล่องแจ้งเตือนอัปเดตเวอร์ชันใหม่ภายใน Pop-up */
     .update-alert-banner {
       display: none;
@@ -1996,16 +1998,23 @@
       line-height: 1.45;
       white-space: pre-wrap;
     }
+    .update-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .btn-popup-update-now {
-      width: 100%;
-      padding: 11px 16px;
+      flex: 1;
+      min-width: 170px;
+      padding: 11px 14px;
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 800;
       cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2016,6 +2025,39 @@
     .btn-popup-update-now:hover {
       transform: translateY(-1px);
       box-shadow: 0 8px 22px rgba(16, 185, 129, 0.5);
+    }
+    .btn-popup-copy-update {
+      padding: 10px 12px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-popup-copy-update:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn-popup-dismiss-update {
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-popup-dismiss-update:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
     }
 
     .notice-modal-footer { padding: 14px 20px 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; gap: 10px; }
@@ -2040,9 +2082,17 @@
             <span id="popup-update-version-pill" class="update-version-pill">v1.0.1</span>
           </div>
           <div id="popup-update-notes" class="update-alert-desc">อัปเดตแอปเป็นเวอร์ชันล่าสุดเพื่อเพิ่มความเสถียรและรองรับฟีเจอร์ใหม่</div>
-          <button type="button" id="btn-popup-update" class="btn-popup-update-now" onclick="triggerAppUpdate()">
-            <span>⬇️ กดที่นี่เพื่อดาวน์โหลด / อัปเดตแอป</span>
-          </button>
+          <div class="update-actions-row">
+            <a href="#" id="btn-popup-update" class="btn-popup-update-now" target="_blank" rel="noopener noreferrer" onclick="return triggerAppUpdate(event)">
+              <span>⬇️ ดาวน์โหลด / อัปเดตแอป</span>
+            </a>
+            <button type="button" id="btn-copy-update-url" class="btn-popup-copy-update" onclick="copyUpdateUrl()">
+              <span>📋 คัดลอกลิงก์</span>
+            </button>
+            <button type="button" id="btn-dismiss-update" class="btn-popup-dismiss-update" onclick="markCurrentUpdateAsDone()">
+              <span>✓ อัปเดตแล้ว / ซ่อนปุ่ม</span>
+            </button>
+          </div>
         </div>
 
         <div class="notice-content-box" id="notice-modal-content">🎉 ยินดีต้อนรับเข้าสู่ระบบ DooDuaiKan!
@@ -2133,40 +2183,86 @@
       return false;
     }
 
-    // สั่งเปิดลิงก์ดาวน์โหลด APK หรือหน้าอัปเดตแอป (รองรับทั้งเบราว์เซอร์และ Android APK WebView)
-    function triggerAppUpdate() {
-      const url = String(window.__appUpdateUrl || "").trim();
-      if (!url) return;
-      try {
-        if (window.Android && typeof window.Android.openUpdateUrl === "function") {
-          window.Android.openUpdateUrl(url);
-          return;
-        }
-        if (window.Android && typeof window.Android.openExternalUrl === "function") {
-          window.Android.openExternalUrl(url);
-          return;
-        }
-      } catch (e) {}
+    // ซ่อนปุ่มอัปเดตและจำไว้ว่าผู้ใช้ได้กดอัปเดตเวอร์ชันนี้เรียบร้อยแล้ว (จะแสดงใหม่อีกครั้งเมื่อแอดมินเปลี่ยนเลขเวอร์ชันถัดไป)
+    function markCurrentUpdateAsDone() {
+      const targetVer = String(window.__latestRemoteVersion || "").trim().replace(/^v/i, "");
+      if (targetVer) {
+        savePersistentValue("dismissed_update_version", targetVer);
+        const verBadge = document.getElementById("app-version-badge");
+        if (verBadge) verBadge.textContent = "v" + targetVer;
+      }
+      const headerUpdateBtn = document.getElementById("header-update-btn");
+      if (headerUpdateBtn) headerUpdateBtn.classList.remove("visible");
+      const popupBanner = document.getElementById("popup-update-banner");
+      if (popupBanner) popupBanner.classList.remove("visible");
+      const okBtn = document.getElementById("btn-notice-ok");
+      if (okBtn) {
+        try { okBtn.focus(); } catch (e) {}
+      }
+    }
 
-      // บนอุปกรณ์ Android หากเป็นลิงก์ตรงหรือใน APK ให้ส่งออกไปยังเบราว์เซอร์หลักเพื่อดาวน์โหลดและติดตั้ง APK ได้ทันที
-      if (/Android/i.test(navigator.userAgent || "") && /^https?:\/\//i.test(url)) {
-        try {
-          const scheme = /^http:\/\//i.test(url) ? "http" : "https";
-          const cleanNoScheme = url.replace(/^https?:\/\//i, "");
-          const intentUrl = `intent://${cleanNoScheme}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
-          const aIntent = document.createElement("a");
-          aIntent.href = intentUrl;
-          aIntent.target = "_blank";
-          aIntent.rel = "noopener noreferrer";
-          aIntent.style.display = "none";
-          document.body.appendChild(aIntent);
-          aIntent.click();
-          setTimeout(() => { try { aIntent.remove(); } catch (e) {} }, 800);
-          return;
-        } catch (err) {}
+    // สั่งเปิดลิงก์อัปเดตโดยใช้โปรโตคอล https:// มาตรฐาน พร้อมบันทึกว่ากดอัปเดตแล้วเพื่อซ่อนปุ่ม
+    function triggerAppUpdate(e) {
+      const url = String(window.__appUpdateUrl || "").trim();
+      if (!url) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        return false;
       }
 
-      window.open(url, "_blank", "noopener,noreferrer");
+      // บันทึกว่าผู้ใช้กดอัปเดตเวอร์ชันนี้แล้ว เพื่อซ่อนปุ่มอัปเดตทันที
+      setTimeout(() => {
+        markCurrentUpdateAsDone();
+      }, 300);
+
+      try {
+        if (window.Android && typeof window.Android.openUpdateUrl === "function") {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          window.Android.openUpdateUrl(url);
+          return false;
+        }
+        if (window.Android && typeof window.Android.openExternalUrl === "function") {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          window.Android.openExternalUrl(url);
+          return false;
+        }
+      } catch (err) {}
+
+      if (e && e.currentTarget && e.currentTarget.tagName === "A" && e.currentTarget.href && /^https?:\/\//i.test(e.currentTarget.href)) {
+        return true;
+      }
+
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = url;
+      }
+      return false;
+    }
+
+    // คัดลอกลิงก์อัปเดตเผื่อผู้ใช้นำไปวางใน Chrome เอง
+    function copyUpdateUrl() {
+      const url = String(window.__appUpdateUrl || "").trim();
+      if (!url) return;
+      let copied = false;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, url.length);
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      const copyBtn = document.getElementById("btn-copy-update-url");
+      if (copyBtn) {
+        const origHtml = copyBtn.innerHTML;
+        copyBtn.innerHTML = "<span>✅ คัดลอกลิงก์แล้ว</span>";
+        setTimeout(() => { copyBtn.innerHTML = origHtml; }, 2200);
+      }
     }
 
     function openNoticeModal(customMsg = null) {
@@ -2198,8 +2294,13 @@
 
     (async function () {
       const verBadge = document.getElementById("app-version-badge");
-      if (verBadge && typeof CURRENT_APP_VERSION === "string") {
-        verBadge.textContent = "v" + CURRENT_APP_VERSION.replace(/^v/i, "");
+      const dismissedVer = String(readPersistentValue("dismissed_update_version") || "").trim().replace(/^v/i, "");
+      const effectiveInstalledVer = isNewerVersionAvailable(CURRENT_APP_VERSION, dismissedVer)
+        ? dismissedVer
+        : String(CURRENT_APP_VERSION || "1.0.0").replace(/^v/i, "");
+
+      if (verBadge) {
+        verBadge.textContent = "v" + effectiveInstalledVer;
       }
       try {
         window.__channelsDataPromise = fetchApiJsonSafe(WORKER_BASE_URL + '/channels.json', 6500).catch(() => null);
@@ -2230,24 +2331,34 @@
           const updateUrl = data.update_url || data.apk_url || data.download_url || "";
           const updateNotes = data.update_notes || data.update_message || data.changelog || "";
 
-          if (latestVersion && updateUrl && isNewerVersionAvailable(CURRENT_APP_VERSION, latestVersion)) {
-            window.__appUpdateUrl = String(updateUrl).trim();
-            const cleanLatVer = "v" + String(latestVersion).trim().replace(/^v/i, "");
+          if (latestVersion && updateUrl) {
+            const cleanLatRaw = String(latestVersion).trim().replace(/^v/i, "");
+            window.__latestRemoteVersion = cleanLatRaw;
 
-            // แสดงปุ่มอัปเดตบนแถบ Header
-            const headerUpdateBtn = document.getElementById("header-update-btn");
-            if (headerUpdateBtn) {
-              headerUpdateBtn.innerHTML = `<span>🚀 อัปเดตแอป (${cleanLatVer})</span>`;
-              headerUpdateBtn.classList.add("visible");
+            // ตรวจสอบว่าเวอร์ชันจากเซิร์ฟเวอร์ใหม่กว่าทั้ง CURRENT_APP_VERSION และเวอร์ชันที่ผู้ใช้เคยกดอัปเดตไปแล้วหรือไม่
+            if (isNewerVersionAvailable(effectiveInstalledVer, cleanLatRaw)) {
+              const cleanUrl = String(updateUrl).trim();
+              window.__appUpdateUrl = cleanUrl;
+              const cleanLatVer = "v" + cleanLatRaw;
+
+              // แสดงปุ่มอัปเดตบนแถบ Header พร้อมใส่ลิงก์ https:// โดยตรง
+              const headerUpdateBtn = document.getElementById("header-update-btn");
+              if (headerUpdateBtn) {
+                headerUpdateBtn.href = cleanUrl;
+                headerUpdateBtn.innerHTML = `<span>🚀 อัปเดตแอป (${cleanLatVer})</span>`;
+                headerUpdateBtn.classList.add("visible");
+              }
+
+              // แสดงแบนเนอร์และปุ่มอัปเดตในกล่อง Pop-up พร้อมใส่ลิงก์ https:// โดยตรง
+              const popupBanner = document.getElementById("popup-update-banner");
+              const popupUpdateBtn = document.getElementById("btn-popup-update");
+              const verPill = document.getElementById("popup-update-version-pill");
+              const notesEl = document.getElementById("popup-update-notes");
+              if (popupUpdateBtn) popupUpdateBtn.href = cleanUrl;
+              if (verPill) verPill.textContent = `เวอร์ชันใหม่ ${cleanLatVer}`;
+              if (notesEl && updateNotes) notesEl.textContent = String(updateNotes);
+              if (popupBanner) popupBanner.classList.add("visible");
             }
-
-            // แสดงแบนเนอร์และปุ่มอัปเดตในกล่อง Pop-up
-            const popupBanner = document.getElementById("popup-update-banner");
-            const verPill = document.getElementById("popup-update-version-pill");
-            const notesEl = document.getElementById("popup-update-notes");
-            if (verPill) verPill.textContent = `เวอร์ชันใหม่ ${cleanLatVer}`;
-            if (notesEl && updateNotes) notesEl.textContent = String(updateNotes);
-            if (popupBanner) popupBanner.classList.add("visible");
           }
 
           const customQr = data.donate_qr || data.donate_image || data.qr;
@@ -3677,21 +3788,41 @@
         const noticeModal = document.getElementById('notice-modal');
         if (noticeModal && noticeModal.classList.contains('active')) {
           const popupUpdBtn = document.getElementById('btn-popup-update');
+          const copyUpdBtn = document.getElementById('btn-copy-update-url');
+          const dismissUpdBtn = document.getElementById('btn-dismiss-update');
           const okBtn = document.getElementById('btn-notice-ok');
+          const updRowBtns = [popupUpdBtn, copyUpdBtn, dismissUpdBtn].filter(isVisible);
           if (isBack) {
             e.preventDefault();
             if (typeof closeNoticeModal === 'function') closeNoticeModal();
             return;
           }
-          if (isEnter && active && (active === okBtn || active === popupUpdBtn)) {
+          if (isEnter && active && (active === okBtn || updRowBtns.includes(active))) {
             e.preventDefault();
             active.click();
             return;
           }
-          if ((isUp || isDown) && popupUpdBtn && isVisible(popupUpdBtn) && okBtn) {
+          const rowIdx = updRowBtns.indexOf(active);
+          if (rowIdx !== -1) {
+            if (isRight && rowIdx + 1 < updRowBtns.length) {
+              e.preventDefault();
+              focusElementSmooth(updRowBtns[rowIdx + 1]);
+              return;
+            }
+            if (isLeft && rowIdx - 1 >= 0) {
+              e.preventDefault();
+              focusElementSmooth(updRowBtns[rowIdx - 1]);
+              return;
+            }
+            if ((isDown || isUp) && okBtn) {
+              e.preventDefault();
+              focusElementSmooth(okBtn);
+              return;
+            }
+          } else if ((isUp || isDown) && updRowBtns.length > 0) {
             e.preventDefault();
-            if (active === popupUpdBtn) focusElementSmooth(okBtn);
-            else focusElementSmooth(popupUpdBtn);
+            focusElementSmooth(updRowBtns[0]);
+            return;
           }
           return;
         }
@@ -3839,6 +3970,7 @@
         if (isEnter && active) {
           if (
             active.tagName === 'BUTTON' ||
+            active.tagName === 'A' ||
             active.classList.contains('channel-item') ||
             active.classList.contains('mw-card') ||
             active.classList.contains('tab-btn') ||
