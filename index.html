@@ -1,1 +1,1173 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <title>DooDuaiKan</title>
+  <!-- โหลดฟอนต์ JetBrains Mono แบบ Non-blocking เรนเดอร์หน้าจอทันที ไม่บล็อกการเปิดแอป -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <!-- โหลด hls.js พร้อม CDN สำรอง -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js';document.head.appendChild(s);"></script>
+  <!-- โหลด mpegts.js สำหรับสตรีมสด HTTP MPEG-TS -->
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mpegts.js/1.7.3/mpegts.min.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1d2536;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #f3f6fb;
+      --muted: #94a3b8;
+      --brand: #f43f5e;
+      --brand-hover: #e11d48;
+      --brand-ink: #ffffff;
+      --accent: #06b6d4;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      --font-mono: "JetBrains Mono", "Consolas", "Monaco", "SFMono-Regular", "Roboto Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    input, code { user-select: text; -webkit-user-select: text; }
+
+    /* Top Header */
+    header {
+      background: rgba(19, 24, 34, 0.96);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      contain: layout paint;
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-update-badge {
+      display: none;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      animation: pulseGreen 2.2s infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
+      50% { transform: scale(1.03); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.7); }
+    }
+
+    .btn-donate {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #f43f5e 100%);
+      background-size: 200% 200%;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Auth Screen */
+    .auth-screen-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 15%, rgba(244, 63, 94, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 85%, rgba(147, 51, 234, 0.15), transparent 45%),
+                  #070a0f;
+      color: #f8fafc;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .auth-luxury-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(25, 32, 48, 0.94) 0%, rgba(15, 20, 30, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 34px 28px 28px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .auth-luxury-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f43f5e 0%, #9333ea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.42);
+    }
+
+    .auth-luxury-input {
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 12, 18, 0.85);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: center;
+      outline: none;
+    }
+
+    .auth-primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.4);
+    }
+
+    .auth-support-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-device-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+
+    .auth-device-code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      background: #080b11;
+      padding: 9px 12px;
+      border-radius: 9px;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: clamp(0.78rem, 3.6vw, 0.96rem);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      letter-spacing: 0.06em;
+      display: inline-block;
+      white-space: nowrap;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zero-slashed {
+      position: relative;
+      display: inline-block;
+      color: #fde047;
+      vertical-align: baseline;
+    }
+    .zero-slashed::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 48%;
+      height: 1.8px;
+      background-color: currentColor;
+      transform: rotate(-38deg);
+      pointer-events: none;
+    }
+
+    .auth-copy-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .auth-telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn-logout {
+      background: #1a2130;
+      color: #cbd5e1;
+      border: 1px solid var(--border-strong);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Smart Hub Layout */
+    .smart-hub-shell {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .hub-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 10px;
+      position: sticky;
+      top: 104px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: calc(100vh - 124px);
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(147, 51, 234, 0.22));
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.55);
+      font-weight: 700;
+    }
+
+    .hub-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .hero-spotlight-card {
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 82% 20%, rgba(244, 63, 94, 0.24), transparent 55%),
+                  linear-gradient(135deg, #161b29 0%, #0d111a 100%);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .hero-info-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244, 63, 94, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .now-playing-label {
+      font-size: 0.76rem;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-strong);
+      color: #38bdf8;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .now-playing-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .now-playing-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #03060c;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      contain: paint;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: none;
+      background-color: #000;
+    }
+
+    video.active {
+      display: block;
+    }
+
+    .player-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      max-width: 340px;
+    }
+
+    .player-placeholder svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      stroke: #f43f5e;
+      opacity: 0.85;
+    }
+
+    /* Episode Selector */
+    .episode-bar {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background-color: rgba(11, 14, 20, 0.65);
+      border-radius: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .episode-bar.visible {
+      display: flex;
+    }
+
+    .episode-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-wrap: wrap;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .ep-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .ep-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border-color: #f43f5e;
+    }
+
+    /* Catalog Cards (เพิ่ม Content-Visibility เพื่อความลื่นไหล 60fps) */
+    .catalog-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .catalog-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    .channel-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .channel-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      color: var(--ink);
+      contain: content;
+      content-visibility: auto;
+      contain-intrinsic-size: 200px 180px;
+    }
+
+    .channel-item.active {
+      border: 2px solid var(--brand);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .channel-thumb {
+      width: 100%;
+      height: 122px;
+      background: #182030;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+    }
+
+    .channel-logo {
+      max-width: 100%;
+      max-height: 94px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .channel-badge-top {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 14, 20, 0.82);
+      border: 1px solid var(--border-strong);
+      color: #fda4af;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .channel-meta {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .channel-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fda4af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal Notice */
+    .notice-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 8, 14, 0.88);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      z-index: 1000020; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .notice-modal-backdrop.active { opacity: 1; visibility: visible; }
+    .notice-modal-card {
+      background: linear-gradient(165deg, rgba(26, 34, 52, 0.98) 0%, rgba(13, 17, 26, 0.98) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 20px; width: 100%; max-width: 480px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .notice-modal-header {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .notice-modal-title { font-size: 1.05rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .notice-modal-close-btn { background: transparent; border: none; color: #94a3b8; width: 32px; height: 32px; font-size: 1.25rem; cursor: pointer; }
+    .notice-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 60vh; overflow-y: auto; }
+    .notice-content-box { background: rgba(11, 15, 24, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; color: #f1f5f9; white-space: pre-wrap; line-height: 1.6; }
+    .btn-notice-dismiss { width: 100%; padding: 12px; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+
+    /* Announcement Bar */
+    .announcement-bar { background: #161c2a; border-bottom: 1px solid var(--border-strong); display: flex; align-items: center; height: 36px; font-size: 0.85rem; overflow: hidden; }
+    .announcement-badge { background: #f43f5e; color: #fff; font-weight: 700; font-size: 0.76rem; padding: 0 14px; height: 100%; display: flex; align-items: center; flex-shrink: 0; }
+    .announcement-track { flex: 1; overflow: hidden; white-space: nowrap; height: 100%; display: flex; align-items: center; }
+    .announcement-text { display: inline-block; padding-left: 100%; color: #fde047; font-weight: 500; animation: ticker-scroll 24s linear infinite; }
+    @keyframes ticker-scroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+    /* Multi-Window Add-on */
+    .mw-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.94); z-index: 99990; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .mw-overlay.active { display: flex; }
+    .mw-window { background: #0f172a; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 1180px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+    .mw-topbar { background: #1e293b; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mw-content { padding: 16px; overflow-y: auto; flex: 1; }
+    .mw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .mw-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; contain: content; content-visibility: auto; contain-intrinsic-size: 160px 180px; }
+    .mw-card.active-playing { border: 2px solid #10b981; background: rgba(16, 185, 129, 0.12); }
+    .mw-card-poster { width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .mw-card-poster img { width: 100%; height: 100%; object-fit: contain; }
+    .mw-card-title { font-size: 0.85rem; font-weight: 600; color: #f8fafc; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mw-card-sub { font-size: 0.72rem; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Prominent Fullscreen Button */
+    .btn-fullscreen-prominent {
+      background: linear-gradient(135deg, #e11d48 0%, #9333ea 50%, #2563eb 100%);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-wrapper.is-pseudo-fullscreen {
+      position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+      z-index: 99998 !important; background: #000 !important; border-radius: 0 !important;
+    }
+
+    button:focus, input:focus, .channel-item:focus, .mw-card:focus, .tab-btn:focus, .ep-btn:focus {
+      outline: 3px solid #f43f5e !important;
+      outline-offset: 2px !important;
+      transform: scale(1.02) !important;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <!-- ล็อกอินและยืนยันสิทธิ์ -->
+  <div id="auth-lock-screen" class="auth-screen-backdrop">
+    <div class="auth-luxury-card">
+      <div class="auth-luxury-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 style="margin:0 0 6px; font-size:1.35rem; font-weight:800;">DooDuaiKan</h2>
+      <p style="font-size:0.875rem; color:#94a3b8; margin-bottom:20px;">กรุณากรอกรหัสผู้ใช้งาน</p>
+      <input type="text" id="license-input" class="auth-luxury-input" placeholder="กรอกรหัส ที่ผมส่งให้" autocomplete="off" enterkeyhint="go">
+      <button type="button" onclick="verifyAccess()" id="verify-btn" class="auth-primary-btn">เข้าสู่ระบบ</button>
+      <p id="auth-msg" style="color:#ef4444; font-size:0.85rem; margin-top:12px; min-height:20px;"></p>
+
+      <div class="auth-support-panel">
+        <div style="font-size:0.75rem; color:#94a3b8;">คัดลอกรหัสประจำเครื่องส่งมาให้ผมทาง Telegram</div>
+        <div class="auth-device-box">
+          <code id="display-device-id" class="auth-device-code">กำลังโหลด...</code>
+          <button type="button" onclick="copyDeviceId()" id="copy-dev-btn" class="auth-copy-btn">คัดลอก</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+          <a href="https://t.me/+U_7ZFjkSb35hZDQ9" class="auth-telegram-btn" target="_blank" rel="noopener">
+            <span>ติดต่อแอดมิน (Telegram)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">📺</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>DooDuaiKan</span>
+            <span id="app-version-badge" style="font-size:0.68rem; background:rgba(255,255,255,0.12); padding:1px 6px; border-radius:6px; color:#38bdf8;">v1.0.0</span>
+          </div>
+          <div style="font-size:0.7rem; color:var(--muted);">Sports • Entertainment HUB</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a id="header-update-btn" class="btn-update-badge" href="#" target="_blank" rel="noopener">🚀 อัปเดตแอปใหม่</a>
+        <button type="button" class="btn-logout" onclick="logoutLicense()">🔑 ล็อกเอาต์</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ประกาศตัววิ่ง -->
+  <div class="announcement-bar" role="region" aria-label="ประกาศ">
+    <div class="announcement-badge">📢 ประกาศ</div>
+    <div class="announcement-track">
+      <div class="announcement-text" id="announcement-text">
+        💡 แจ้งเพื่อทราบ: ช่องถ่ายทอดสดกีฬาจะเปิดสัญญาณเมื่อถึงเวลาแข่งขันครับ
+      </div>
+    </div>
+  </div>
+
+  <!-- ป๊อปอัปประกาศ -->
+  <div id="notice-modal" class="notice-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target.id==='notice-modal')closeNoticeModal()">
+    <div class="notice-modal-card">
+      <div class="notice-modal-header">
+        <div class="notice-modal-title">
+          <span style="color:#f43f5e;">📢</span>
+          <span id="notice-modal-title-text">ประกาศแจ้งเตือน</span>
+        </div>
+        <button type="button" class="notice-modal-close-btn" onclick="closeNoticeModal()">✕</button>
+      </div>
+      <div class="notice-modal-body">
+        <div id="update-alert-banner" style="display:none; background:rgba(16, 185, 129, 0.15); border:1px solid rgba(16, 185, 129, 0.35); border-radius:12px; padding:12px; color:#6ee7b7;">
+          <div id="update-alert-title" style="font-weight:800; font-size:0.92rem; margin-bottom:4px;">🚀 มีการอัปเดตเวอร์ชันใหม่!</div>
+          <div id="update-alert-notes" style="font-size:0.82rem; color:#d1fae5; margin-bottom:10px;"></div>
+          <div style="display:flex; gap:8px;">
+            <a id="btn-update-download" href="#" target="_blank" rel="noopener" style="flex:1; text-align:center; background:#10b981; color:#fff; text-decoration:none; padding:8px; border-radius:8px; font-weight:700; font-size:0.82rem;">⬇️ ดาวน์โหลดอัปเดต</a>
+            <button type="button" id="btn-copy-update-url" style="background:#0f172a; color:#38bdf8; border:1px solid #334155; padding:8px 12px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">📋 คัดลอกลิงก์</button>
+          </div>
+        </div>
+        <div class="notice-content-box" id="notice-modal-content">ยินดีต้อนรับเข้าสู่ระบบ DooDuaiKan!</div>
+      </div>
+      <div style="padding:14px 20px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" id="btn-notice-ok" class="btn-notice-dismiss" onclick="closeNoticeModal()">รับทราบและเริ่มรับชม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Window Overlay -->
+  <div id="mw-addon-overlay" class="mw-overlay" role="dialog" aria-modal="true">
+    <div class="mw-window">
+      <div class="mw-topbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="mw-back-btn" class="ep-btn">⬅️ ย้อนกลับ</button>
+          <div id="mw-window-title-text" style="font-weight:700; color:#fff;">หมวดละคร / ซีรีส์</div>
+        </div>
+        <input type="text" id="mw-search-input" placeholder="ค้นหาตอน..." style="max-width:200px;">
+        <button type="button" id="mw-close-btn" class="ep-btn" style="background:#ef4444; color:#fff; border:none;">✕ ปิด</button>
+      </div>
+      <div id="mw-content" class="mw-content"></div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="smart-hub-shell">
+    <aside class="hub-sidebar">
+      <div style="font-weight:800; font-size:0.88rem; padding:4px 8px 10px; border-bottom:1px solid var(--border);">หมวดหมู่ช่อง</div>
+      <div class="category-tabs" id="category-tabs">
+        <button type="button" class="tab-btn active" data-cat="ทั้งหมด">ทั้งหมด</button>
+        <button type="button" class="tab-btn" data-cat="ฟรีทีวี">ฟรีทีวี</button>
+        <button type="button" class="tab-btn" data-cat="กีฬา">กีฬา</button>
+        <button type="button" class="tab-btn" data-cat="ภาพยนตร์">ภาพยนตร์</button>
+        <button type="button" class="tab-btn" data-cat="ละครซีรีย์">ละครซีรีย์</button>
+        <button type="button" class="tab-btn" data-cat="Movies">Movies</button>
+        <button type="button" class="tab-btn" data-cat="ซีรี่ย์แนวตั้ง">ซีรี่ย์แนวตั้ง</button>
+      </div>
+    </aside>
+
+    <div class="hub-content">
+      <section class="hero-spotlight-card">
+        <div class="hero-grid">
+          <div class="hero-info-col">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="live-pill">LIVE</span>
+              <span class="now-playing-label" id="current-cat">พร้อมใช้งาน</span>
+            </div>
+            <h1 class="now-playing-title" id="current-title">เลือกช่องเพื่อรับชม</h1>
+            <div class="now-playing-bar">
+              <button type="button" id="custom-fullscreen-btn" class="btn-fullscreen-prominent">⛶ ขยายเต็มจอ</button>
+              <button type="button" id="reopen-addon-btn" class="ep-btn" style="display:none; background:#f43f5e; color:#fff;">🗂️ เปิดตอนซีรีส์</button>
+            </div>
+            <div id="error-msg" style="display:none; font-size:0.85rem; color:#fbbf24; margin-top:4px;"></div>
+          </div>
+          <div class="player-wrapper">
+            <video id="tv-video" controls playsinline webkit-playsinline referrerpolicy="no-referrer"></video>
+            <div id="player-placeholder" class="player-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <div style="font-weight:700; color:#fff;">ยังไม่ได้เลือกช่อง</div>
+            </div>
+          </div>
+        </div>
+        <div class="episode-bar" id="episode-bar">
+          <div style="font-weight:700; color:#38bdf8; font-size:0.82rem;" id="episode-bar-title">เลือกตอนรับชม</div>
+          <div class="episode-list" id="episode-list"></div>
+        </div>
+      </section>
+
+      <section class="catalog-section">
+        <div class="catalog-toolbar">
+          <div style="font-weight:800; font-size:1.05rem;">🎬 รายการช่อง & บันเทิง</div>
+          <div class="search-box-wrap">
+            <input type="text" id="search-input" placeholder="ค้นหาช่อง, ภาพยนตร์...">
+          </div>
+        </div>
+        <div id="channel-list" class="channel-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CURRENT_APP_VERSION = "1.0.0";
+    const APP_SECRET_KEY = "DooDuaiKan_Secret_2026_!@#";
+    const WORKER_BASE_URL = "https://dooduaikan-api.kruttha.workers.dev/".replace(/\/+$/, "");
+    const GITHUB_KEYS_URL = WORKER_BASE_URL + "/keys.json";
+    window.__inMemoryStore = window.__inMemoryStore || {};
+
+    let playlistCacheMap = new Map();
+    let preferredFetchMode = window.location.protocol === 'file:' ? 'simple' : 'header';
+
+    // ฟังก์ชันสร้าง Fingerprint อย่างรวดเร็ว คืน Memory WebGL ทันที
+    function generateStableDeviceFingerprint() {
+      try {
+        if (window.Android && typeof window.Android.getDeviceId === "function") {
+          const nativeId = String(window.Android.getDeviceId() || "").trim();
+          if (nativeId) return nativeId.startsWith("DEV-") ? nativeId : ("DEV-" + nativeId.toUpperCase());
+        }
+        const nav = window.navigator || {};
+        const scr = window.screen || {};
+        let gpu = "";
+        try {
+          const cvs = document.createElement("canvas");
+          const gl = cvs.getContext("webgl");
+          if (gl) {
+            const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "";
+            const lose = gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+          }
+        } catch(e) {}
+        const raw = [nav.platform || "", gpu, scr.width + "x" + scr.height, (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : ""].join("|");
+        let h1 = 0x811c9dc5, h2 = 0x1505;
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 0x01000193);
+          h2 = Math.imul(h2 ^ ch, 33);
+        }
+        return "DEV-" + (h1 >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6) + "-" + (h2 >>> 0).toString(36).toUpperCase().padStart(4, "0").slice(-4);
+      } catch (e) {
+        return "DEV-TVBOX0-0001";
+      }
+    }
+
+    function savePersistentValue(k, v) {
+      try { window.__inMemoryStore[k] = String(v); localStorage.setItem(k, v); } catch (e) {}
+    }
+    function readPersistentValue(k) {
+      try { return localStorage.getItem(k) || window.__inMemoryStore[k] || null; } catch (e) { return window.__inMemoryStore[k] || null; }
+    }
+    function removePersistentValue(k) {
+      try { delete window.__inMemoryStore[k]; localStorage.removeItem(k); } catch (e) {}
+    }
+
+    function getDeviceId() {
+      let id = readPersistentValue("app_device_id");
+      if (!id) {
+        id = generateStableDeviceFingerprint();
+        savePersistentValue("app_device_id", id);
+      }
+      return id;
+    }
+
+    function renderFormattedDeviceId(el, code) {
+      if (!el) return;
+      el.innerHTML = String(code).replace(/0/g, '<span class="zero-slashed">0</span>');
+    }
+
+    function copyDeviceId() {
+      const id = getDeviceId();
+      let ok = false;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = id;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch(e) {}
+      if (!ok && navigator.clipboard) navigator.clipboard.writeText(id).catch(()=>{});
+      const msg = document.getElementById("auth-msg");
+      if (msg) { msg.style.color = "#38bdf8"; msg.innerText = "คัดลอกรหัสแล้ว: " + id; }
+    }
+
+    // ฟังก์ชันดึง API รวดเร็วแบบ Optimized Timeout
+    async function fetchApiJsonSafe(baseUrl, timeoutMs = 6000) {
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const u = `${baseUrl}${sep}t=${Date.now()}`;
+      if (preferredFetchMode === 'simple') {
+        try {
+          const r = await fetch(`${u}&secret=${encodeURIComponent(APP_SECRET_KEY)}`, { cache: 'no-store' });
+          if (r.ok) return await r.json();
+        } catch (e) {}
+      }
+      try {
+        const r = await fetch(u, { headers: { "X-App-Secret": APP_SECRET_KEY }, cache: 'no-store' });
+        if (r.ok) { preferredFetchMode = 'header'; return await r.json(); }
+      } catch (e) {}
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.ok) return await r.json();
+      throw new Error("API Load Failed");
+    }
+
+    function unlockScreen() {
+      const el = document.getElementById("auth-lock-screen");
+      if (el) el.style.display = "none";
+      if (typeof openNoticeModal === "function") openNoticeModal();
+    }
+
+    function logoutLicense() {
+      removePersistentValue("saved_license_key");
+      const inp = document.getElementById("license-input");
+      if (inp) inp.value = "";
+      const el = document.getElementById("auth-lock-screen");
+      if (el) el.style.display = "flex";
+      const v = document.getElementById("tv-video");
+      if (v) v.pause();
+    }
+
+    async function verifyAccess(savedKey = null, silent = false) {
+      const keyInput = document.getElementById("license-input");
+      const msg = document.getElementById("auth-msg");
+      const inKey = (savedKey !== null ? String(savedKey) : (keyInput ? keyInput.value : "")).trim();
+      const devId = getDeviceId();
+      const chk = inKey || devId;
+
+      if (!silent && msg) { msg.style.color = "#fbbf24"; msg.innerText = "กำลังตรวจสอบสิทธิ์..."; }
+
+      try {
+        const data = await fetchApiJsonSafe(GITHUB_KEYS_URL, 5000);
+        const list = Array.isArray(data) ? data : (data.keys || data.users || []);
+        let ok = false;
+        const normKey = chk.toUpperCase().replace(/DEV-/i, "").replace(/O/g, "0");
+
+        for (let item of list) {
+          const raw = typeof item === "string" ? item : (item.key || item.code || item.deviceId || "");
+          const clean = String(raw).toUpperCase().replace(/DEV-/i, "").replace(/O/g, "0");
+          if (clean && clean === normKey) {
+            ok = true; break;
+          }
+        }
+
+        if (ok) {
+          savePersistentValue("saved_license_key", chk);
+          if (msg) msg.innerText = "";
+          unlockScreen();
+        } else if (!silent) {
+          if (msg) { msg.style.color = "#ef4444"; msg.innerText = "รหัสไม่ถูกต้อง หรือยังไม่ได้รับอนุญาต"; }
+        }
+      } catch (e) {
+        if (!silent && msg) { msg.style.color = "#ef4444"; msg.innerText = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้"; }
+      }
+    }
+
+    function openNoticeModal() {
+      const m = document.getElementById("notice-modal");
+      if (m) m.classList.add("active");
+    }
+    function closeNoticeModal() {
+      const m = document.getElementById("notice-modal");
+      if (m) m.classList.remove("active");
+    }
+
+    // กรองข้อความ Docs ออกจากการ์ดตอน
+    function sanitizeCardSubInfo(raw) {
+      const s = String(raw || "").trim();
+      if (!s || s.includes("docs.google.com") || s.includes("drive.google.com") || /^https?:\/\//i.test(s)) {
+        return "คลิกเพื่อรับชม";
+      }
+      return s;
+    }
+
+    // Core Player Engine
+    let hlsPlayer = null, tsPlayer = null;
+    const video = document.getElementById("tv-video");
+
+    function destroyActivePlayers() {
+      if (hlsPlayer) { try { hlsPlayer.destroy(); } catch(e){} hlsPlayer = null; }
+      if (tsPlayer) { try { tsPlayer.destroy(); } catch(e){} tsPlayer = null; }
+    }
+
+    function exitFullscreenForExternal() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+      const wrap = document.querySelector(".player-wrapper");
+      if (wrap) wrap.classList.remove("is-pseudo-fullscreen");
+    }
+
+    function loadStream(url) {
+      destroyActivePlayers();
+      video.pause();
+      document.getElementById("player-placeholder").style.display = "none";
+      video.classList.add("active");
+
+      const isMpegTs = url.includes(":18002") || (url.includes(".ts") && !url.includes(".m3u8"));
+
+      if (isMpegTs && window.mpegts && window.mpegts.isSupported()) {
+        try {
+          tsPlayer = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url, cors: true }, { enableWorker: false, enableStashBuffer: false });
+          tsPlayer.attachMediaElement(video);
+          tsPlayer.load();
+          tsPlayer.play().catch(()=>{});
+          return;
+        } catch(e) {}
+      }
+
+      if (window.Hls && window.Hls.isSupported() && url.includes(".m3u8")) {
+        hlsPlayer = new window.Hls({ enableWorker: true });
+        hlsPlayer.loadSource(url);
+        hlsPlayer.attachMedia(video);
+        hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(()=>{}));
+        return;
+      }
+
+      video.src = url;
+      video.load();
+      video.play().catch(()=>{});
+    }
+
+    // Render Grid
+    let channelsData = [];
+    function renderChannels(list) {
+      const container = document.getElementById("channel-list");
+      const frag = document.createDocumentFragment();
+      list.forEach(ch => {
+        const item = document.createElement("div");
+        item.className = "channel-item";
+        item.tabIndex = 0;
+        item.innerHTML = `
+          <div class="channel-thumb">
+            <span class="channel-badge-top">${ch.category || 'LIVE'}</span>
+            <img class="channel-logo" src="${ch.logo || ''}" loading="lazy" alt="" onerror="this.style.display='none'">
+          </div>
+          <div class="channel-meta">
+            <div class="channel-cat">${ch.category || 'ทั่วไป'}</div>
+            <div class="channel-name">${ch.name || 'ไม่มีชื่อช่อง'}</div>
+          </div>
+        `;
+        item.onclick = () => {
+          document.getElementById("current-title").innerText = ch.name;
+          document.getElementById("current-cat").innerText = ch.category;
+          loadStream(ch.url);
+        };
+        frag.appendChild(item);
+      });
+      container.innerHTML = "";
+      container.appendChild(frag);
+    }
+
+    // Init & Fast Unlock
+    (function init() {
+      const devEl = document.getElementById("display-device-id");
+      const id = getDeviceId();
+      if (devEl) renderFormattedDeviceId(devEl, id);
+
+      const saved = readPersistentValue("saved_license_key");
+      if (saved) {
+        unlockScreen();
+        verifyAccess(saved, true);
+      }
+
+      // Load Channels
+      fetchApiJsonSafe(WORKER_BASE_URL + "/channels.json", 4000).then(data => {
+        if (data) {
+          channelsData = data.channels || (Array.isArray(data) ? data : []);
+          renderChannels(channelsData);
+          if (data.notice) document.getElementById("announcement-text").innerText = data.notice;
+          if (data.popup_notice) document.getElementById("notice-modal-content").innerText = data.popup_notice;
+        }
+      }).catch(()=>{});
+
+      // Fullscreen
+      document.getElementById("custom-fullscreen-btn").onclick = () => {
+        const wrap = document.querySelector(".player-wrapper");
+        if (!document.fullscreenElement) {
+          if (wrap.requestFullscreen) wrap.requestFullscreen();
+          else wrap.classList.add("is-pseudo-fullscreen");
+        } else {
+          document.exitFullscreen();
+          wrap.classList.remove("is-pseudo-fullscreen");
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
 
